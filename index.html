@@ -10,6 +10,7 @@
             --surface-color: #1e1e1e;
             --primary-color: #6200ee;
             --secondary-color: #03dac6;
+            --danger-color: #cf6679;
             --text-color: #e0e0e0;
             --text-secondary: #a0a0a0;
             --border-color: #333333;
@@ -71,6 +72,12 @@
 
         .btn-warning {
             background-color: #03dac6;
+            color: #000000;
+            font-weight: bold;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
             color: #000000;
             font-weight: bold;
         }
@@ -359,8 +366,9 @@
             <button onclick="refreshAllShows()">Refresh TV Shows</button>
             <button onclick="runManualBackfill()">Refresh Movies</button>
             <button onclick="exportDataAsJSON()">Export Backup</button>
-            <label for="import-file" class="btn">Import Backup</label>
-            <input type="file" id="import-file" accept=".json,.csv" onchange="importDataFromFile(event)">
+            <label for="import-file" class="btn">Import File</label>
+            <input type="file" id="import-file" accept=".json,.csv,.txt,text/plain,text/csv,application/json" onchange="importDataFromFile(event)">
+            <button class="btn-danger" onclick="clearAllData()">Clear</button>
         </div>
     </header>
 
@@ -467,6 +475,32 @@
                 tx.onerror = () => reject(tx.error);
                 tx.onabort = () => reject(tx.error || new Error("IndexedDB transaction aborted."));
             });
+        }
+
+        function clearStore(storeName) {
+            const tx = db.transaction([storeName], "readwrite");
+            tx.objectStore(storeName).clear();
+            return txDone(tx);
+        }
+
+        async function clearAllData() {
+            const confirmed = window.confirm(
+                "Are you sure you want to clear ALL saved TV shows and movies from Media Tracker? This cannot be undone."
+            );
+            if (!confirmed) return;
+
+            try {
+                await Promise.all([clearStore("shows"), clearStore("movies")]);
+                savedShowIds.clear();
+                savedMovieIds.clear();
+                Object.keys(showWatchedStates).forEach(k => delete showWatchedStates[k]);
+                loadShows();
+                loadMovies();
+                alert("All TV shows and movies have been cleared.");
+            } catch (err) {
+                console.error("Failed to clear data:", err);
+                alert("Failed to clear data: " + err.message);
+            }
         }
 
         function restoreSavedPreferences() {
@@ -1482,7 +1516,9 @@
             const file = event.target.files[0];
             if (!file) return;
 
-            const isCSV = file.name.toLowerCase().endsWith('.csv') || file.type === 'text/csv';
+            const lowerName = file.name.toLowerCase();
+            const isCSV = lowerName.endsWith('.csv') || file.type === 'text/csv';
+            const isTXT = lowerName.endsWith('.txt') || file.type === 'text/plain';
             const fileReader = new FileReader();
 
             fileReader.onload = async function(e) {
@@ -1490,6 +1526,8 @@
                     const content = e.target.result;
                     if (isCSV) {
                         await importDataFromCSV(content);
+                    } else if (isTXT) {
+                        await importDataFromPlainText(content);
                     } else {
                         await importDataFromJSON(content);
                     }
@@ -1502,6 +1540,88 @@
             };
 
             fileReader.readAsText(file);
+        }
+
+        async function importDataFromPlainText(text) {
+            const rawLines = text
+                .split(/\r?\n/)
+                .map(line => line.trim())
+                .filter(Boolean);
+
+            if (rawLines.length === 0) {
+                alert("Plaintext file is empty.");
+                return;
+            }
+
+            const existingShows = await getAllDBData("shows");
+            const existingMovies = await getAllDBData("movies");
+
+            const seenNormTitles = new Set(
+                (currentTab === 'movies' ? existingMovies : existingShows)
+                    .map(item => getNormalizedTitle(item.title))
+                    .filter(Boolean)
+            );
+
+            let addedCount = 0;
+            let skippedCount = 0;
+
+            if (currentTab === 'movies') {
+                const tx = db.transaction(["movies"], "readwrite");
+                const store = tx.objectStore("movies");
+
+                for (const line of rawLines) {
+                    const norm = getNormalizedTitle(line);
+                    if (!norm || seenNormTitles.has(norm)) {
+                        skippedCount++;
+                        continue;
+                    }
+                    seenNormTitles.add(norm);
+                    store.add({
+                        title: line,
+                        tmdbId: null,
+                        rating: null,
+                        releaseDate: null,
+                        runtime: null,
+                        ageRating: 'NR',
+                        poster: null,
+                        overview: '',
+                        watched: false,
+                        createdAt: new Date().toISOString()
+                    });
+                    addedCount++;
+                }
+
+                await txDone(tx);
+                alert(`Plaintext import completed! Added ${addedCount} movie(s), skipped ${skippedCount} duplicate/empty line(s).`);
+                loadMovies();
+            } else {
+                const tx = db.transaction(["shows"], "readwrite");
+                const store = tx.objectStore("shows");
+
+                for (const line of rawLines) {
+                    const norm = getNormalizedTitle(line);
+                    if (!norm || seenNormTitles.has(norm)) {
+                        skippedCount++;
+                        continue;
+                    }
+                    seenNormTitles.add(norm);
+                    store.add({
+                        title: line,
+                        tvmazeId: null,
+                        status: 'Unknown',
+                        rating: null,
+                        poster: null,
+                        overview: '',
+                        seasons: [{ number: 1, name: 'Season 1', watched: false }],
+                        createdAt: new Date().toISOString()
+                    });
+                    addedCount++;
+                }
+
+                await txDone(tx);
+                alert(`Plaintext import completed! Added ${addedCount} TV show(s), skipped ${skippedCount} duplicate/empty line(s).`);
+                loadShows();
+            }
         }
 
         function getAllDBData(storeName) {
@@ -1773,6 +1893,12 @@
             return lines;
         }
 
+        function parseSeasonFromLastEp(lastEp) {
+            if (!lastEp) return 0;
+            const match = String(lastEp).match(/s(\d+)/i);
+            return match ? parseInt(match[1], 10) : 0;
+        }
+
         async function importDataFromCSV(csvText) {
             const rows = parseCSV(csvText);
             if (rows.length < 2) {
@@ -1783,12 +1909,15 @@
             const headers = rows[0].map(h => h.toLowerCase().trim().replace(/[^a-z0-9]/g, ''));
             const getColIdx = (aliases) => headers.findIndex(h => aliases.some(a => h.includes(a)));
 
+            const simklIdIdx = getColIdx(['simklid']);
             const titleIdx = getColIdx(['title', 'name', 'show']);
             const typeIdx = getColIdx(['type', 'mediatype']);
-            const tmdbIdx = getColIdx(['tmdb']);
-            const statusIdx = getColIdx(['status', 'state', 'list']);
-            const seasonIdx = getColIdx(['season']);
+            const yearIdx = getColIdx(['year']);
+            const watchlistIdx = getColIdx(['watchlist', 'status', 'state', 'list']);
+            const lastEpIdx = getColIdx(['lastepwatched', 'season']);
             const ratingIdx = getColIdx(['rating', 'score']);
+            const tmdbIdx = getColIdx(['tmdb']);
+            const imdbIdx = getColIdx(['imdb']);
 
             if (titleIdx === -1) {
                 alert("Could not detect a 'Title' column in the CSV backup.");
@@ -1803,24 +1932,29 @@
                 if (!row || !row[titleIdx]) continue;
 
                 const title = row[titleIdx];
+                const simklId = simklIdIdx !== -1 ? parseInt(row[simklIdIdx], 10) || null : null;
                 const rawType = typeIdx !== -1 ? (row[typeIdx] || '').toLowerCase() : '';
+                const year = yearIdx !== -1 ? (row[yearIdx] || '').trim() : '';
+                const watchlist = watchlistIdx !== -1 ? (row[watchlistIdx] || '').toLowerCase() : '';
+                const lastEp = lastEpIdx !== -1 ? (row[lastEpIdx] || '').trim() : '';
+                const rating = ratingIdx !== -1 && row[ratingIdx] !== '' ? parseFloat(row[ratingIdx]) : null;
                 const tmdbId = tmdbIdx !== -1 ? parseInt(row[tmdbIdx], 10) || null : null;
-                const status = statusIdx !== -1 ? (row[statusIdx] || '').toLowerCase() : '';
-                const seasonNum = seasonIdx !== -1 ? parseInt(row[seasonIdx], 10) || null : null;
-                const rating = ratingIdx !== -1 ? parseFloat(row[ratingIdx]) || null : null;
+                const imdbId = imdbIdx !== -1 ? (row[imdbIdx] || '').trim() || null : null;
 
-                const isMovie = rawType.includes('movie') || (rawType === '' && seasonNum === null && !status.includes('season'));
+                const isMovie = rawType.includes('movie');
 
                 if (isMovie) {
-                    const isWatched = status.includes('completed') || status.includes('watched') || status.includes('watching');
-                    const movieKey = tmdbId ? `tmdb_${tmdbId}` : title.toLowerCase();
+                    const isWatched = watchlist.includes('completed') || watchlist.includes('watched') || watchlist.includes('watching');
+                    const movieKey = tmdbId ? `tmdb_${tmdbId}` : (simklId ? `simkl_${simklId}` : getNormalizedTitle(title));
 
                     if (!importedMoviesMap.has(movieKey)) {
                         importedMoviesMap.set(movieKey, {
-                            title: title,
-                            tmdbId: tmdbId,
-                            rating: rating,
-                            releaseDate: null,
+                            title,
+                            simklId,
+                            tmdbId,
+                            imdbId,
+                            rating: Number.isNaN(rating) ? null : rating,
+                            releaseDate: /^\d{4}$/.test(year) ? `${year}-01-01` : null,
                             runtime: null,
                             ageRating: 'NR',
                             poster: null,
@@ -1832,42 +1966,44 @@
                         importedMoviesMap.get(movieKey).watched = true;
                     }
                 } else {
-                    const showKey = title.toLowerCase();
+                    const showKey = simklId ? `simkl_${simklId}` : getNormalizedTitle(title);
+                    const parsedSeason = parseSeasonFromLastEp(lastEp);
+                    const isCompleted = watchlist.includes('completed');
+
                     if (!importedShowsMap.has(showKey)) {
                         importedShowsMap.set(showKey, {
-                            title: title,
-                            status: status.includes('completed') ? 'Ended' : 'Unknown',
-                            rating: rating,
+                            title,
+                            simklId,
+                            tmdbId,
+                            imdbId,
+                            status: isCompleted ? 'Ended' : (watchlist.includes('watching') ? 'Running' : 'Unknown'),
+                            rating: Number.isNaN(rating) ? null : rating,
+                            premiered: /^\d{4}$/.test(year) ? `${year}-01-01` : null,
                             poster: null,
                             overview: '',
                             seasons: [],
                             createdAt: new Date().toISOString(),
-                            maxSeasonWatched: 0,
-                            isCompleted: status.includes('completed')
+                            maxSeasonWatched: parsedSeason,
+                            isCompleted
                         });
                     }
 
                     const show = importedShowsMap.get(showKey);
-                    if (status.includes('completed')) {
-                        show.isCompleted = true;
-                    }
-                    if (seasonNum && seasonNum > 0) {
-                        if (status.includes('completed') || status.includes('watched')) {
-                            if (seasonNum > show.maxSeasonWatched) {
-                                show.maxSeasonWatched = seasonNum;
-                            }
-                        }
-                    }
+                    if (isCompleted) show.isCompleted = true;
+                    if (parsedSeason > show.maxSeasonWatched) show.maxSeasonWatched = parsedSeason;
                 }
             }
 
             const existingShows = await getAllDBData("shows");
             const existingMovies = await getAllDBData("movies");
 
+            let addedShows = 0;
+            let addedMovies = 0;
+
             const txShows = db.transaction(["shows"], "readwrite");
             const showStore = txShows.objectStore("shows");
-            
-            for (const [, show] of importedShowsMap.entries()) {
+
+            for (const show of importedShowsMap.values()) {
                 const totalSeasons = Math.max(show.maxSeasonWatched, 1);
                 const seasons = [];
                 for (let s = 1; s <= totalSeasons; s++) {
@@ -1881,9 +2017,14 @@
                 delete show.maxSeasonWatched;
                 delete show.isCompleted;
 
-                const exists = existingShows.some(es => getNormalizedTitle(es.title) === getNormalizedTitle(show.title));
+                const exists = existingShows.some(es =>
+                    (show.simklId && es.simklId === show.simklId) ||
+                    (show.tmdbId && es.tmdbId === show.tmdbId) ||
+                    (getNormalizedTitle(es.title) === getNormalizedTitle(show.title))
+                );
                 if (!exists) {
                     showStore.add(show);
+                    addedShows++;
                 }
             }
 
@@ -1891,18 +2032,21 @@
             const movieStore = txMovies.objectStore("movies");
 
             for (const m of importedMoviesMap.values()) {
-                const exists = existingMovies.some(em => 
-                    (m.tmdbId && em.tmdbId === m.tmdbId) || 
+                const exists = existingMovies.some(em =>
+                    (m.tmdbId && em.tmdbId === m.tmdbId) ||
+                    (m.simklId && em.simklId === m.simklId) ||
+                    (m.imdbId && em.imdbId === m.imdbId) ||
                     (getNormalizedTitle(em.title) === getNormalizedTitle(m.title))
                 );
                 if (!exists) {
                     movieStore.add(m);
+                    addedMovies++;
                 }
             }
 
             await Promise.all([txDone(txShows), txDone(txMovies)]);
 
-            alert(`Import completed from CSV! Use the manual refresh buttons if you'd like to backfill details.`);
+            alert(`CSV import completed! Added ${addedShows} show(s) and ${addedMovies} movie(s). Use Refresh TV Shows / Refresh Movies to backfill posters and metadata.`);
 
             loadShows();
             loadMovies();
