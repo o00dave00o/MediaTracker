@@ -3,289 +3,1625 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Media Tracker</title>
+    <title>Media Tracker (Shows & Movies)</title>
     <style>
         :root {
-            --bg: #0f172a;
-            --panel: #1e293b;
-            --panel-2: #334155;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-            --accent: #38bdf8;
-            --accent-2: #22c55e;
-            --border: #475569;
+            --bg-color: #121212;
+            --surface-color: #1e1e1e;
+            --primary-color: #6200ee;
+            --secondary-color: #03dac6;
+            --danger-color: #cf6679;
+            --text-color: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --border-color: #333333;
         }
 
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
         body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
             margin: 0;
-            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-            background: var(--bg);
-            color: var(--text);
+            padding: 20px;
+            padding-bottom: 90px;
+            max-width: 100vw;
+            overflow-x: hidden;
         }
 
         header {
             display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            align-items: center;
             justify-content: space-between;
-            padding: 16px 24px;
-            background: var(--panel);
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
-
-        .brand {
-            font-size: 1.25rem;
-            font-weight: 700;
-        }
-
-        .toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
             align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 15px;
         }
 
-        button, input, select {
-            background: var(--panel-2);
-            color: var(--text);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 8px 12px;
-            font-size: 0.9rem;
+        h1 {
+            margin: 0;
+            font-size: 1.5rem;
         }
 
-        button {
-            cursor: pointer;
-            font-weight: 600;
-        }
-
-        button:hover {
-            border-color: var(--accent);
-        }
-
-        button.primary {
-            background: var(--accent);
-            color: #082f49;
-            border-color: var(--accent);
-        }
-
-        main {
-            max-width: 1280px;
-            margin: 0 auto;
-            padding: 24px;
-        }
-
-        .tabs {
+        .actions {
             display: flex;
-            gap: 8px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button, label.btn {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        button:hover, label.btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-warning {
+            background-color: #03dac6;
+            color: #000000;
+            font-weight: bold;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: #000000;
+            font-weight: bold;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .tabs-nav {
+            display: flex;
+            gap: 10px;
             margin-bottom: 20px;
         }
 
-        .tab.active {
-            background: var(--accent);
-            color: #082f49;
-            border-color: var(--accent);
+        .tab-btn {
+            background-color: var(--surface-color);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            padding: 10px 20px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
         }
 
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-            gap: 16px;
+        .tab-btn.active {
+            background-color: var(--primary-color);
+            color: #fff;
+            border-color: var(--primary-color);
         }
 
-        .card {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 12px;
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .media-form {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            background-color: var(--bg-color);
+            border-top: 1px solid var(--border-color);
+            padding: 12px 20px;
+            margin: 0;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            z-index: 1000;
+            box-sizing: border-box;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.4);
+        }
+
+        input[type="text"], select {
+            padding: 8px 12px;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        input[type="text"] {
+            width: 100%;
+        }
+
+        .controls-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .checkbox-label input {
+            cursor: pointer;
+        }
+
+        .input-wrapper {
+            position: relative;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .search-results-container {
+            position: absolute;
+            bottom: 100%;
+            top: auto;
+            left: 0;
+            right: 0;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            max-height: 240px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+            margin-bottom: 8px;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.5);
+        }
+
+        .search-result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-result-btn {
+            background-color: var(--secondary-color);
+            color: #000;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .search-result-btn:disabled {
+            background-color: #333;
+            color: #777;
+            cursor: not-allowed;
+        }
+
+        .media-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .media-card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
             overflow: hidden;
             display: flex;
-            flex-direction: column;
-        }
-
-        .poster {
+            flex-direction: row;
+            height: 200px;
             width: 100%;
-            aspect-ratio: 2 / 3;
-            object-fit: cover;
-            background: var(--panel-2);
+            position: relative;
+            box-sizing: border-box;
         }
 
-        .card-body {
-            padding: 14px;
+        .delete-cross {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.6);
+            color: #ffffff;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .delete-cross:hover {
+            background: #cf6679;
+            color: #ffffff;
+        }
+
+        .poster-container {
+            width: 140px;
+            min-width: 140px;
+            background-color: #2a2a2a;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            align-self: stretch;
+        }
+
+        .poster-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .poster-placeholder {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-align: center;
+            padding: 10px;
+        }
+
+        .card-content {
+            padding: 14px 16px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
             flex: 1;
+            justify-content: space-between;
+            overflow: hidden;
+            min-width: 0;
         }
 
-        .title {
-            font-weight: 700;
-            font-size: 1rem;
+        .media-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 6px;
+            padding-right: 30px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        .meta {
-            color: var(--muted);
-            font-size: 0.85rem;
-        }
-
-        .seasons {
+        .media-stats {
             display: flex;
             flex-wrap: wrap;
-            gap: 6px;
-            margin-top: auto;
-            padding-top: 8px;
-        }
-
-        .season-chip {
-            font-size: 0.78rem;
-            padding: 4px 8px;
-            border-radius: 999px;
-            border: 1px solid var(--border);
-            background: var(--panel-2);
-            color: var(--text);
-        }
-
-        .season-chip.watched {
-            background: rgba(34, 197, 94, 0.2);
-            border-color: var(--accent-2);
-            color: #bbf7d0;
-        }
-
-        .row-actions {
-            display: flex;
-            gap: 8px;
-            margin-top: 8px;
-        }
-
-        dialog {
-            background: var(--panel);
-            color: var(--text);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
-            max-width: 480px;
-            width: 92vw;
-        }
-
-        dialog::backdrop {
-            background: rgba(0, 0, 0, 0.65);
-        }
-
-        .form-grid {
-            display: grid;
             gap: 12px;
-        }
-
-        label {
-            display: grid;
-            gap: 4px;
             font-size: 0.85rem;
-            color: var(--muted);
+            color: var(--text-secondary);
+            margin-bottom: 6px;
         }
 
-        .dialog-actions {
+        .media-stats strong {
+            color: var(--text-color);
+        }
+
+        .movie-overview {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.35;
+            margin-top: 4px;
+            margin-bottom: 4px;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .movie-action-row {
             display: flex;
-            justify-content: flex-end;
-            gap: 8px;
-            margin-top: 16px;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid var(--border-color);
+            padding-top: 10px;
+            margin-top: 4px;
+        }
+
+        .empty-state {
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 40px;
+            width: 100%;
         }
     </style>
 </head>
 <body>
+
     <header>
-        <div class="brand">Media Tracker</div>
-        <div class="toolbar">
-            <input id="searchInput" type="search" placeholder="Filter by title...">
-            <button id="addBtn" class="primary">+ Add Item</button>
-            <button id="exportBtn">Export JSON</button>
-            <button id="importBtn">Import JSON</button>
-            <input id="importFileInput" type="file" accept=".json,application/json" hidden>
+        <h1>Media Tracker</h1>
+        <div class="actions">
+            <button onclick="configureTmdbKey()">TMDB Key</button>
+            <button class="btn-warning" onclick="cleanAllDuplicates()">Clean Duplicates</button>
+            <button onclick="refreshAllShows()">Refresh TV Shows</button>
+            <button onclick="runManualBackfill()">Refresh Movies</button>
+            <button onclick="exportDataAsJSON()">Export Backup</button>
+            <label for="import-file" class="btn">Import File</label>
+            <input type="file" id="import-file" accept=".json,.csv,.txt,text/plain,text/csv,application/json" onchange="importDataFromFile(event)">
+            <button class="btn-danger" onclick="clearAllData()">Clear</button>
         </div>
     </header>
 
-    <main>
-        <div class="tabs">
-            <button id="tabShows" class="tab active">Shows (<span id="showsCount">0</span>)</button>
-            <button id="tabMovies" class="tab">Movies (<span id="moviesCount">0</span>)</button>
-        </div>
+    <div class="tabs-nav">
+        <button class="tab-btn active" onclick="switchTab('shows')">TV Shows</button>
+        <button class="tab-btn" onclick="switchTab('movies')">Movies</button>
+    </div>
 
-        <section id="showsView" class="grid"></section>
-        <section id="moviesView" class="grid" hidden></section>
-    </main>
-
-    <dialog id="addDialog">
-        <form id="addForm" class="form-grid">
-            <h3 style="margin:0;">Add Show or Movie</h3>
-            <label>
-                Type
-                <select id="itemType">
-                    <option value="show">Show</option>
-                    <option value="movie">Movie</option>
-                </select>
-            </label>
-            <label>
-                Title
-                <input id="itemTitle" required placeholder="e.g. Severance">
-            </label>
-            <label>
-                Seasons (for shows, comma-separated numbers)
-                <input id="itemSeasons" placeholder="1, 2">
-            </label>
-            <label>
-                Poster URL
-                <input id="itemPoster" type="url" placeholder="https://...">
-            </label>
-            <label>
-                TMDB ID (optional)
-                <input id="itemTmdbId" type="number">
-            </label>
-            <label>
-                TVMaze ID (optional)
-                <input id="itemTvmazeId" type="number">
-            </label>
-            <div class="dialog-actions">
-                <button type="button" id="cancelAddBtn">Cancel</button>
-                <button type="submit" class="primary">Save</button>
+    <!-- TV SHOWS TAB -->
+    <div id="tab-shows" class="tab-content active">
+        <div class="controls-bar">
+            <div class="filter-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="hide-completed" onchange="handleShowsFilterChange()"> Hide Completed
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="hide-running" onchange="handleShowsFilterChange()"> Hide Running
+                </label>
             </div>
-        </form>
-    </dialog>
+            <div>
+                <select id="sort-select-shows" onchange="handleShowsFilterChange()">
+                    <option value="title">Sort: Title</option>
+                    <option value="rating">Sort: Rating</option>
+                    <option value="progress">Sort: Progress %</option>
+                    <option value="episodes-remaining">Sort: Episodes Remaining</option>
+                    <option value="oldest-unwatched">Sort: Oldest Unwatched Season</option>
+                    <option value="recent">Sort: Recently Added</option>
+                </select>
+            </div>
+        </div>
+        <div id="shows-list" class="media-list">
+            <div class="empty-state">Loading shows...</div>
+        </div>
+    </div>
+
+    <!-- MOVIES TAB -->
+    <div id="tab-movies" class="tab-content">
+        <div class="controls-bar">
+            <div class="filter-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="hide-watched-movies" onchange="handleMoviesFilterChange()"> Hide Watched
+                </label>
+            </div>
+            <div>
+                <select id="sort-select-movies" onchange="handleMoviesFilterChange()">
+                    <option value="title">Sort: Title</option>
+                    <option value="rating">Sort: Rating</option>
+                    <option value="release">Sort: Release Date</option>
+                    <option value="recent">Sort: Recently Added</option>
+                </select>
+            </div>
+        </div>
+        <div id="movies-list" class="media-list">
+            <div class="empty-state">Loading movies...</div>
+        </div>
+    </div>
+
+    <div class="media-form">
+        <div class="input-wrapper">
+            <input type="text" id="media-title-input" placeholder="Search saved titles or paste TVMaze/TMDB URL..." onkeydown="handleKeyDown(event)" oninput="handleInput(event)" />
+            <div id="search-results" class="search-results-container"></div>
+        </div>
+        <button onclick="triggerSearch()">Search</button>
+    </div>
 
     <script>
-        const DB_NAME = "MediaTrackerDB";
-        const DB_VERSION = 1;
+        const TMDB_KEY_STORAGE = "tmdbApiKey";
+        let db;
+        let currentTab = 'shows';
+        const showWatchedStates = {};
+        let savedShowIds = new Set();
+        let savedMovieIds = new Set();
+        let currentSearchResults = [];
+        let searchTimeout = null;
 
-        let db = null;
-        let activeTab = "shows";
-        let filterQuery = "";
+        function getTmdbApiKey(promptIfMissing = false) {
+            let key = (localStorage.getItem(TMDB_KEY_STORAGE) || "").trim();
+            if (!key && promptIfMissing) {
+                key = (window.prompt("Enter your TMDB API key (saved locally in this browser):") || "").trim();
+                if (key) {
+                    localStorage.setItem(TMDB_KEY_STORAGE, key);
+                }
+            }
+            return key;
+        }
 
-        function openDB() {
-            return new Promise((resolve, reject) => {
-                const req = indexedDB.open(DB_NAME, DB_VERSION);
-                req.onupgradeneeded = (event) => {
-                    const database = event.target.result;
-                    if (!database.objectStoreNames.contains("shows")) {
-                        database.createObjectStore("shows", { keyPath: "id", autoIncrement: true });
-                    }
-                    if (!database.objectStoreNames.contains("movies")) {
-                        database.createObjectStore("movies", { keyPath: "id", autoIncrement: true });
-                    }
-                };
-                req.onsuccess = () => resolve(req.result);
-                req.onerror = () => reject(req.error);
-            });
+        function configureTmdbKey() {
+            const current = getTmdbApiKey(false);
+            const next = window.prompt("TMDB API key (saved locally in this browser; leave blank to clear):", current);
+            if (next === null) return;
+            const trimmed = next.trim();
+            if (trimmed) {
+                localStorage.setItem(TMDB_KEY_STORAGE, trimmed);
+                alert("TMDB API key saved locally.");
+            } else {
+                localStorage.removeItem(TMDB_KEY_STORAGE);
+                alert("TMDB API key cleared.");
+            }
         }
 
         function txDone(tx) {
             return new Promise((resolve, reject) => {
                 tx.oncomplete = () => resolve();
                 tx.onerror = () => reject(tx.error);
-                tx.onabort = () => reject(tx.error);
+                tx.onabort = () => reject(tx.error || new Error("IndexedDB transaction aborted."));
             });
+        }
+
+        function clearStore(storeName) {
+            const tx = db.transaction([storeName], "readwrite");
+            tx.objectStore(storeName).clear();
+            return txDone(tx);
+        }
+
+        async function clearAllData() {
+            const confirmed = window.confirm(
+                "Are you sure you want to clear ALL saved TV shows and movies from Media Tracker? This cannot be undone."
+            );
+            if (!confirmed) return;
+
+            try {
+                await Promise.all([clearStore("shows"), clearStore("movies")]);
+                savedShowIds.clear();
+                savedMovieIds.clear();
+                Object.keys(showWatchedStates).forEach(k => delete showWatchedStates[k]);
+                loadShows();
+                loadMovies();
+                alert("All TV shows and movies have been cleared.");
+            } catch (err) {
+                console.error("Failed to clear data:", err);
+                alert("Failed to clear data: " + err.message);
+            }
+        }
+
+        function restoreSavedPreferences() {
+            const hideCompleted = localStorage.getItem('hideCompleted');
+            if (hideCompleted !== null) {
+                document.getElementById('hide-completed').checked = (hideCompleted === 'true');
+            }
+
+            const hideRunning = localStorage.getItem('hideRunning');
+            if (hideRunning !== null) {
+                document.getElementById('hide-running').checked = (hideRunning === 'true');
+            }
+
+            const sortShows = localStorage.getItem('sortShows');
+            if (sortShows) {
+                document.getElementById('sort-select-shows').value = sortShows;
+            }
+
+            const hideWatchedMovies = localStorage.getItem('hideWatchedMovies');
+            if (hideWatchedMovies !== null) {
+                document.getElementById('hide-watched-movies').checked = (hideWatchedMovies === 'true');
+            }
+
+            const sortMovies = localStorage.getItem('sortMovies');
+            if (sortMovies) {
+                document.getElementById('sort-select-movies').value = sortMovies;
+            }
+        }
+
+        function handleShowsFilterChange() {
+            localStorage.setItem('hideCompleted', document.getElementById('hide-completed').checked);
+            localStorage.setItem('hideRunning', document.getElementById('hide-running').checked);
+            localStorage.setItem('sortShows', document.getElementById('sort-select-shows').value);
+            loadShows();
+        }
+
+        function handleMoviesFilterChange() {
+            localStorage.setItem('hideWatchedMovies', document.getElementById('hide-watched-movies').checked);
+            localStorage.setItem('sortMovies', document.getElementById('sort-select-movies').value);
+            loadMovies();
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            if (tab === 'shows') {
+                document.querySelector('.tabs-nav button:nth-child(1)').classList.add('active');
+                document.getElementById('tab-shows').classList.add('active');
+            } else {
+                document.querySelector('.tabs-nav button:nth-child(2)').classList.add('active');
+                document.getElementById('tab-movies').classList.add('active');
+            }
+            
+            document.getElementById('search-results').style.display = 'none';
+            loadShows();
+            loadMovies();
+        }
+
+        function initDB() {
+            restoreSavedPreferences();
+
+            const request = indexedDB.open("TVShowTrackerDB", 5);
+            
+            request.onerror = function(event) {
+                console.error("IndexedDB error:", event.target.error);
+            };
+
+            request.onupgradeneeded = function(event) {
+                db = event.target.result;
+                if (!db.objectStoreNames.contains("shows")) {
+                    db.createObjectStore("shows", { keyPath: "id", autoIncrement: true });
+                }
+                if (!db.objectStoreNames.contains("movies")) {
+                    db.createObjectStore("movies", { keyPath: "id", autoIncrement: true });
+                }
+            };
+
+            request.onsuccess = function(event) {
+                db = event.target.result;
+                loadShows();
+                loadMovies();
+            };
+        }
+
+        async function cleanAllDuplicates() {
+            const shows = await getAllDBData("shows");
+            const movies = await getAllDBData("movies");
+
+            let removedShowsCount = 0;
+            let removedMoviesCount = 0;
+
+            const uniqueShows = [];
+            const showsToDelete = [];
+
+            for (const show of shows) {
+                const normTitle = getNormalizedTitle(show.title);
+                const existing = uniqueShows.find(s => 
+                    (show.tvmazeId && s.tvmazeId === show.tvmazeId) ||
+                    (show.simklId && s.simklId === show.simklId) ||
+                    (show.tmdbId && s.tmdbId === show.tmdbId) ||
+                    (normTitle && getNormalizedTitle(s.title) === normTitle)
+                );
+
+                if (existing) {
+                    showsToDelete.push(show.id);
+                    if (!existing.tvmazeId && show.tvmazeId) existing.tvmazeId = show.tvmazeId;
+                    if (!existing.simklId && show.simklId) existing.simklId = show.simklId;
+                    if (!existing.tmdbId && show.tmdbId) existing.tmdbId = show.tmdbId;
+                    if (!existing.poster && show.poster) existing.poster = show.poster;
+                    if (!existing.overview && show.overview) existing.overview = show.overview;
+
+                    if (show.seasons) {
+                        if (!existing.seasons) existing.seasons = show.seasons;
+                        else {
+                            show.seasons.forEach(s => {
+                                let exS = existing.seasons.find(es => es.number === s.number);
+                                if (exS) {
+                                    if (s.watched) exS.watched = true;
+                                } else {
+                                    existing.seasons.push(s);
+                                }
+                            });
+                        }
+                    }
+                } else {
+                    uniqueShows.push(show);
+                }
+            }
+
+            if (showsToDelete.length > 0) {
+                const tx = db.transaction(["shows"], "readwrite");
+                const store = tx.objectStore("shows");
+                uniqueShows.forEach(s => store.put(s));
+                showsToDelete.forEach(id => store.delete(id));
+                await txDone(tx);
+                removedShowsCount = showsToDelete.length;
+            }
+
+            const uniqueMovies = [];
+            const moviesToDelete = [];
+
+            for (const movie of movies) {
+                const normTitle = getNormalizedTitle(movie.title);
+                const existing = uniqueMovies.find(m => 
+                    (movie.tmdbId && m.tmdbId === movie.tmdbId) ||
+                    (movie.simklId && m.simklId === movie.simklId) ||
+                    (movie.imdbId && m.imdbId === movie.imdbId) ||
+                    (normTitle && getNormalizedTitle(m.title) === normTitle)
+                );
+
+                if (existing) {
+                    moviesToDelete.push(movie.id);
+                    if (!existing.tmdbId && movie.tmdbId) existing.tmdbId = movie.tmdbId;
+                    if (!existing.simklId && movie.simklId) existing.simklId = movie.simklId;
+                    if (!existing.imdbId && movie.imdbId) existing.imdbId = movie.imdbId;
+                    if (!existing.poster && movie.poster) existing.poster = movie.poster;
+                    if (movie.watched) existing.watched = true;
+                } else {
+                    uniqueMovies.push(movie);
+                }
+            }
+
+            if (moviesToDelete.length > 0) {
+                const tx = db.transaction(["movies"], "readwrite");
+                const store = tx.objectStore("movies");
+                uniqueMovies.forEach(m => store.put(m));
+                moviesToDelete.forEach(id => store.delete(id));
+                await txDone(tx);
+                removedMoviesCount = moviesToDelete.length;
+            }
+
+            alert(`Cleanup finished!\n\nRemoved ${removedShowsCount} duplicate show(s).\nRemoved ${removedMoviesCount} duplicate movie(s).`);
+            loadShows();
+            loadMovies();
+        }
+
+        function stripHTML(html) {
+            if (!html) return '';
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            return doc.body.textContent || "";
+        }
+
+        async function getTmdbTvRating(showTitle, apiKey = getTmdbApiKey(false)) {
+            if (!apiKey) return null;
+            try {
+                const response = await fetch(`https://api.themoviedb.org/3/search/tv?api_key=${encodeURIComponent(apiKey)}&query=${encodeURIComponent(showTitle)}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.results && data.results.length > 0) {
+                        return data.results[0].vote_average;
+                    }
+                }
+            } catch (err) {
+                console.error("Failed to fetch TMDB TV rating for " + showTitle, err);
+            }
+            return null;
+        }
+
+        async function refreshAllShowsSilently() {
+            const tmdbKey = getTmdbApiKey(false);
+            return new Promise((resolve) => {
+                const transaction = db.transaction(["shows"], "readonly");
+                const store = transaction.objectStore("shows");
+                const request = store.getAll();
+
+                request.onsuccess = async function(event) {
+                    const shows = event.target.result;
+                    if (shows.length === 0) {
+                        resolve();
+                        return;
+                    }
+
+                    let banner = document.getElementById("show-backfill-banner");
+                    if (!banner) {
+                        banner = document.createElement("div");
+                        banner.id = "show-backfill-banner";
+                        banner.style.cssText = "position:fixed; top:0; left:0; right:0; background:#6200ee; color:#fff; padding:10px; text-align:center; z-index:9999; font-weight:bold;";
+                        document.body.prepend(banner);
+                    }
+
+                    let processed = 0;
+                    const total = shows.length;
+
+                    for (let show of shows) {
+                        processed++;
+                        banner.innerText = `Updating TV show details${tmdbKey ? ' & TMDB ratings' : ''}... (${processed}/${total})`;
+
+                        if (!show.tvmazeId && show.title) {
+                            try {
+                                const searchRes = await fetch(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(show.title)}`);
+                                if (searchRes.ok) {
+                                    const showData = await searchRes.json();
+                                    show.tvmazeId = showData.id;
+                                    show.poster = show.poster || (showData.image ? showData.image.medium : null);
+                                    if (!show.overview && showData.summary) {
+                                        show.overview = stripHTML(showData.summary);
+                                    }
+                                }
+                            } catch (err) {
+                                console.error(`Search failed for ${show.title}`);
+                            }
+                        }
+
+                        if (show.tvmazeId) {
+                            try {
+                                const [showResponse, seasonsResponse, episodesResponse] = await Promise.all([
+                                    fetch(`https://api.tvmaze.com/shows/${show.tvmazeId}`),
+                                    fetch(`https://api.tvmaze.com/shows/${show.tvmazeId}/seasons`),
+                                    fetch(`https://api.tvmaze.com/shows/${show.tvmazeId}/episodes`)
+                                ]);
+                                
+                                const showData = await showResponse.json();
+                                const seasonsData = await seasonsResponse.json();
+                                const episodesData = await episodesResponse.json();
+
+                                show.status = showData.status || 'Unknown';
+                                if (!show.poster && showData.image) show.poster = showData.image.medium;
+                                if (!show.overview && showData.summary) show.overview = stripHTML(showData.summary);
+
+                                const tmdbRating = await getTmdbTvRating(show.title, tmdbKey);
+                                if (tmdbRating !== null && tmdbRating > 0) {
+                                    show.rating = tmdbRating;
+                                } else if (showData.rating && showData.rating.average !== undefined && showData.rating.average !== null) {
+                                    show.rating = showData.rating.average;
+                                }
+
+                                show.seasons = seasonsData.map(s => {
+                                    const existingSeason = (show.seasons || []).find(es => es.number === s.number);
+                                    const seasonEpisodes = episodesData.filter(ep => ep.season === s.number);
+                                    const firstEp = seasonEpisodes.find(ep => ep.season === s.number && ep.airdate);
+                                    
+                                    return {
+                                        number: s.number,
+                                        name: s.name || `Season ${s.number}`,
+                                        episodeCount: seasonEpisodes.length,
+                                        premiered: firstEp ? firstEp.airdate : (s.premiereDate || null),
+                                        watched: existingSeason ? existingSeason.watched : false
+                                    };
+                                });
+
+                                const updateTx = db.transaction(["shows"], "readwrite");
+                                updateTx.objectStore("shows").put(show);
+                                await txDone(updateTx);
+                            } catch (err) {
+                                console.error(`Failed to backfill show ID ${show.tvmazeId}:`, err);
+                            }
+                        }
+
+                        await new Promise(r => setTimeout(r, 150));
+                    }
+
+                    banner.innerText = "TV Show update completed!";
+                    setTimeout(() => banner.remove(), 3000);
+                    resolve();
+                };
+            });
+        }
+
+        async function refreshAllMoviesSilently() {
+            const tmdbKey = getTmdbApiKey(true);
+            if (!tmdbKey) {
+                alert("Set a TMDB API key via 'TMDB Key' to refresh movie details.");
+                return;
+            }
+
+            return new Promise((resolve) => {
+                const transaction = db.transaction(["movies"], "readonly");
+                const store = transaction.objectStore("movies");
+                const request = store.getAll();
+
+                request.onsuccess = async function(event) {
+                    const movies = event.target.result;
+                    const missingMovies = movies.filter(m => !m.overview || m.runtime === undefined || m.ageRating === undefined || !m.poster);
+                    
+                    if (missingMovies.length === 0) {
+                        resolve();
+                        return;
+                    }
+
+                    let banner = document.getElementById("backfill-banner");
+                    if (!banner) {
+                        banner = document.createElement("div");
+                        banner.id = "backfill-banner";
+                        banner.style.cssText = "position:fixed; top:0; left:0; right:0; background:#6200ee; color:#fff; padding:10px; text-align:center; z-index:9999; font-weight:bold;";
+                        document.body.prepend(banner);
+                    }
+
+                    let processed = 0;
+                    const total = missingMovies.length;
+
+                    for (let movie of missingMovies) {
+                        processed++;
+                        banner.innerText = `Updating movie details (duration, age rating, poster)... (${processed}/${total})`;
+
+                        try {
+                            let tmdbId = movie.tmdbId;
+
+                            if (!tmdbId && movie.title) {
+                                const searchResponse = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(tmdbKey)}&query=${encodeURIComponent(movie.title)}`);
+                                if (searchResponse.ok) {
+                                    const searchData = await searchResponse.json();
+                                    if (searchData.results && searchData.results.length > 0) {
+                                        tmdbId = searchData.results[0].id;
+                                        movie.tmdbId = tmdbId;
+                                    }
+                                }
+                            }
+
+                            if (tmdbId) {
+                                const response = await fetch(`https://api.themoviedb.org/3/movie/${tmdbId}?api_key=${encodeURIComponent(tmdbKey)}&append_to_response=release_dates`);
+                                if (response.ok) {
+                                    const movieData = await response.json();
+                                    movie.overview = movieData.overview || 'No overview available.';
+                                    movie.runtime = movieData.runtime || null;
+                                    if (!movie.poster && movieData.poster_path) {
+                                        movie.poster = `https://image.tmdb.org/t/p/w500${movieData.poster_path}`;
+                                    }
+                                    if (!movie.releaseDate) {
+                                        movie.releaseDate = movieData.release_date || null;
+                                    }
+                                    
+                                    let cert = null;
+                                    if (movieData.release_dates && movieData.release_dates.results) {
+                                        const usRelease = movieData.release_dates.results.find(r => r.iso_3166_1 === "US");
+                                        if (usRelease && usRelease.release_dates) {
+                                            const rated = usRelease.release_dates.find(d => d.certification && d.certification.trim() !== "");
+                                            if (rated) cert = rated.certification;
+                                        }
+                                    }
+                                    movie.ageRating = cert || 'NR';
+
+                                    const updateTx = db.transaction(["movies"], "readwrite");
+                                    updateTx.objectStore("movies").put(movie);
+                                    await txDone(updateTx);
+                                }
+                            }
+                        } catch (err) {
+                            console.error(`Failed to update "${movie.title}":`, err);
+                        }
+
+                        await new Promise(r => setTimeout(r, 200));
+                    }
+
+                    banner.innerText = "Backfill completed!";
+                    setTimeout(() => banner.remove(), 3000);
+                    resolve();
+                };
+            });
+        }
+
+        async function runManualBackfill() {
+            await refreshAllMoviesSilently();
+            loadMovies();
+        }
+
+        async function refreshAllShows() {
+            await refreshAllShowsSilently();
+            loadShows();
+        }
+
+        document.addEventListener('click', function(event) {
+            const inputWrapper = document.querySelector('.input-wrapper');
+            const resultsContainer = document.getElementById('search-results');
+            if (inputWrapper && !inputWrapper.contains(event.target)) {
+                resultsContainer.style.display = 'none';
+            }
+        });
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                document.getElementById('search-results').style.display = 'none';
+            }
+        });
+
+        function handleKeyDown(event) {
+            if (event.key === 'Enter') {
+                clearTimeout(searchTimeout);
+                triggerSearch();
+            }
+        }
+
+        function handleInput(event) {
+            const query = event.target.value.trim();
+            clearTimeout(searchTimeout);
+
+            if (currentTab === 'shows') {
+                loadShows();
+            } else {
+                loadMovies();
+            }
+
+            if (query.length > 0) {
+                searchTimeout = setTimeout(() => {
+                    triggerSearch();
+                }, 300);
+            } else {
+                document.getElementById('search-results').style.display = 'none';
+            }
+        }
+
+        async function handleUrlInput(query) {
+            const tvmazeMatch = query.match(/tvmaze\.com\/shows\/(\d+)/i);
+            if (tvmazeMatch) {
+                const showId = parseInt(tvmazeMatch[1], 10);
+                await addShowDirectlyById(showId);
+                return true;
+            }
+
+            const tmdbMatch = query.match(/themoviedb\.org\/movie\/(\d+)/i);
+            if (tmdbMatch) {
+                const movieId = parseInt(tmdbMatch[1], 10);
+                await addMovieDirectlyById(movieId);
+                return true;
+            }
+            return false;
+        }
+
+        async function triggerSearch() {
+            const input = document.getElementById("media-title-input");
+            const query = input.value.trim();
+
+            if (await handleUrlInput(query)) {
+                input.value = '';
+                document.getElementById('search-results').style.display = 'none';
+                loadShows();
+                loadMovies();
+                return;
+            }
+
+            if (currentTab === 'shows') {
+                await searchTVShows();
+            } else {
+                await searchMovies();
+            }
+        }
+
+        async function addShowDirectlyById(tvmazeId) {
+            if (savedShowIds.has(tvmazeId)) {
+                return;
+            }
+
+            try {
+                const [showResponse, seasonsResponse, episodesResponse] = await Promise.all([
+                    fetch(`https://api.tvmaze.com/shows/${tvmazeId}`),
+                    fetch(`https://api.tvmaze.com/shows/${tvmazeId}/seasons`),
+                    fetch(`https://api.tvmaze.com/shows/${tvmazeId}/episodes`)
+                ]);
+                
+                if (!showResponse.ok) throw new Error("Show not found via TVMaze API.");
+                
+                const show = await showResponse.json();
+                const seasonsData = await seasonsResponse.json();
+                const episodesData = await episodesResponse.json();
+                
+                let rating = await getTmdbTvRating(show.name);
+                if (rating === null && show.rating && show.rating.average !== undefined && show.rating.average !== null) {
+                    rating = show.rating.average;
+                }
+
+                const seasons = seasonsData.map(s => {
+                    const seasonEpisodes = episodesData.filter(ep => ep.season === s.number);
+                    const firstEp = seasonEpisodes.find(ep => ep.season === s.number && ep.airdate);
+                    return {
+                        number: s.number,
+                        name: s.name || `Season ${s.number}`,
+                        episodeCount: seasonEpisodes.length,
+                        premiered: firstEp ? firstEp.airdate : (s.premiereDate || null),
+                        watched: false
+                    };
+                });
+
+                const mediaObj = {
+                    title: show.name,
+                    tvmazeId: show.id,
+                    status: show.status || 'Unknown',
+                    rating: rating,
+                    poster: show.image ? show.image.medium : null,
+                    overview: show.summary ? stripHTML(show.summary) : '',
+                    seasons: seasons,
+                    createdAt: new Date().toISOString()
+                };
+
+                const transaction = db.transaction(["shows"], "readwrite");
+                transaction.objectStore("shows").add(mediaObj).onsuccess = function() {
+                    savedShowIds.add(tvmazeId);
+                    loadShows();
+                    updateSearchButtonsState();
+                };
+            } catch (error) {
+                console.error("Error adding show by URL ID:", error);
+            }
+        }
+
+        async function addMovieDirectlyById(tmdbId) {
+            if (savedMovieIds.has(tmdbId)) {
+                return;
+            }
+
+            const tmdbKey = getTmdbApiKey(true);
+            if (!tmdbKey) {
+                alert("Set a TMDB API key via 'TMDB Key' to add movies.");
+                return;
+            }
+
+            try {
+                const response = await fetch(`https://api.themoviedb.org/3/movie/${tmdbId}?api_key=${encodeURIComponent(tmdbKey)}&append_to_response=release_dates`);
+                if (!response.ok) throw new Error("Movie not found via TMDB API.");
+                
+                const movie = await response.json();
+
+                let cert = null;
+                if (movie.release_dates && movie.release_dates.results) {
+                    const usRelease = movie.release_dates.results.find(r => r.iso_3166_1 === "US");
+                    if (usRelease && usRelease.release_dates) {
+                        const rated = usRelease.release_dates.find(d => d.certification && d.certification.trim() !== "");
+                        if (rated) cert = rated.certification;
+                    }
+                }
+
+                const mediaObj = {
+                    title: movie.title,
+                    tmdbId: movie.id,
+                    rating: movie.vote_average !== undefined ? movie.vote_average : null,
+                    releaseDate: movie.release_date || null,
+                    runtime: movie.runtime || null,
+                    ageRating: cert || 'NR',
+                    poster: movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : null,
+                    overview: movie.overview || '',
+                    watched: false,
+                    createdAt: new Date().toISOString()
+                };
+
+                const transaction = db.transaction(["movies"], "readwrite");
+                transaction.objectStore("movies").add(mediaObj).onsuccess = function() {
+                    savedMovieIds.add(tmdbId);
+                    loadMovies();
+                    updateSearchButtonsState();
+                };
+            } catch (error) {
+                console.error("Error adding movie by URL ID:", error);
+            }
+        }
+
+        async function searchTVShows() {
+            const input = document.getElementById("media-title-input");
+            const query = input.value.trim();
+            const resultsContainer = document.getElementById("search-results");
+
+            if (!query) {
+                resultsContainer.style.display = 'none';
+                return;
+            }
+
+            try {
+                const response = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+
+                if (data.length === 0) {
+                    resultsContainer.innerHTML = '<div class="empty-state">No shows found.</div>';
+                    resultsContainer.style.display = 'block';
+                    return;
+                }
+
+                const topResults = data.slice(0, 20);
+                const tmdbKey = getTmdbApiKey(false);
+                if (tmdbKey) {
+                    for (let item of topResults) {
+                        if (item.show && item.show.name) {
+                            const tmdbRating = await getTmdbTvRating(item.show.name, tmdbKey);
+                            if (tmdbRating !== null) {
+                                item.show.tmdbRating = tmdbRating;
+                            }
+                        }
+                    }
+                }
+
+                currentSearchResults = topResults;
+                renderSearchResultsList();
+                resultsContainer.style.display = 'block';
+            } catch (error) {
+                console.error("Error searching TVMaze:", error);
+            }
+        }
+
+        async function searchMovies() {
+            const input = document.getElementById("media-title-input");
+            const query = input.value.trim();
+            const resultsContainer = document.getElementById("search-results");
+
+            if (!query) {
+                resultsContainer.style.display = 'none';
+                return;
+            }
+
+            const tmdbKey = getTmdbApiKey(true);
+            if (!tmdbKey) {
+                resultsContainer.innerHTML = '<div class="empty-state">Set a TMDB API key via "TMDB Key" to search movies.</div>';
+                resultsContainer.style.display = 'block';
+                return;
+            }
+
+            try {
+                const response = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(tmdbKey)}&query=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                const movies = data.results || [];
+
+                if (movies.length === 0) {
+                    resultsContainer.innerHTML = '<div class="empty-state">No movies found.</div>';
+                    resultsContainer.style.display = 'block';
+                    return;
+                }
+
+                currentSearchResults = movies.slice(0, 20);
+                renderSearchResultsList();
+                resultsContainer.style.display = 'block';
+            } catch (error) {
+                console.error("Error searching TMDB:", error);
+            }
+        }
+
+        function renderSearchResultsList() {
+            const resultsContainer = document.getElementById("search-results");
+            resultsContainer.innerHTML = currentSearchResults.map((item, index) => {
+                const media = currentTab === 'shows' ? item.show : item;
+                const name = currentTab === 'shows' ? media.name : media.title;
+                const dateField = currentTab === 'shows' ? media.premiered : media.release_date;
+                const year = dateField ? dateField.substring(0, 4) : 'N/A';
+                
+                let rawRating = currentTab === 'shows' 
+                    ? (media.tmdbRating !== undefined ? media.tmdbRating : (media.rating ? media.rating.average : null)) 
+                    : media.vote_average;
+
+                let ratingDisplay = (rawRating !== null && rawRating !== undefined && rawRating > 0) 
+                    ? `⭐ ${Number(rawRating).toFixed(1)}` 
+                    : '⭐ N/A';
+
+                const isAlreadyAdded = currentTab === 'shows' ? savedShowIds.has(media.id) : savedMovieIds.has(media.id);
+
+                return `
+                    <div class="search-result-item" data-index="${index}">
+                        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 10px;">${escapeHTML(name)} (${year}) ${ratingDisplay}</span>
+                        ${isAlreadyAdded 
+                            ? `<button class="search-result-btn" disabled>Added</button>` 
+                            : `<button class="search-result-btn" onclick="${currentTab === 'shows' ? 'addShowByIndex' : 'addMovieByIndex'}(${index})">Add</button>`
+                        }
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateSearchButtonsState() {
+            const resultsContainer = document.getElementById("search-results");
+            if (resultsContainer.style.display === 'block') {
+                renderSearchResultsList();
+            }
+        }
+
+        async function addShowByIndex(index) {
+            const item = currentSearchResults[index];
+            if (!item) return;
+            await addShowDirectlyById(item.show.id);
+        }
+
+        async function addMovieByIndex(index) {
+            const movie = currentSearchResults[index];
+            if (!movie) return;
+            await addMovieDirectlyById(movie.id);
+        }
+
+        function getNormalizedTitle(title) {
+            return (title || "").toLowerCase().replace(/^(?:the|an|a)\s+/i, "").replace(/[^a-z0-9]/g, "").trim();
+        }
+
+        function loadShows() {
+            const transaction = db.transaction(["shows"], "readonly");
+            const store = transaction.objectStore("shows");
+            store.getAll().onsuccess = function(event) {
+                let shows = event.target.result;
+                savedShowIds = new Set(shows.map(s => s.tvmazeId).filter(Boolean));
+
+                const searchQuery = document.getElementById("media-title-input").value.trim().toLowerCase();
+                if (searchQuery) {
+                    shows = shows.filter(s => s.title.toLowerCase().includes(searchQuery));
+                }
+
+                if (document.getElementById("hide-completed").checked) {
+                    shows = shows.filter(s => {
+                        const stats = getShowStats(s);
+                        return stats.percent < 100 || stats.totalSeasons === 0;
+                    });
+                }
+
+                if (document.getElementById("hide-running").checked) {
+                    shows = shows.filter(s => s.status && s.status.toLowerCase() !== 'running');
+                }
+
+                const sortBy = document.getElementById("sort-select-shows").value;
+                shows.sort((a, b) => {
+                    const statsA = getShowStats(a);
+                    const statsB = getShowStats(b);
+                    if (sortBy === 'title') {
+                        return getNormalizedTitle(a.title).localeCompare(getNormalizedTitle(b.title), undefined, { sensitivity: 'accent' });
+                    }
+                    if (sortBy === 'rating') return (statsB.rating === 'N/A' ? -1 : statsB.rating) - (statsA.rating === 'N/A' ? -1 : statsA.rating);
+                    if (sortBy === 'progress') return statsB.percent - statsA.percent;
+                    if (sortBy === 'episodes-remaining') return statsB.episodesRemaining - statsA.episodesRemaining;
+                    if (sortBy === 'oldest-unwatched') {
+                        const dateA = getOldestUnwatchedDate(a);
+                        const dateB = getOldestUnwatchedDate(b);
+                        if (!dateA && !dateB) return 0;
+                        if (!dateA) return 1;
+                        if (!dateB) return -1;
+                        return new Date(dateA) - new Date(dateB);
+                    }
+                    if (sortBy === 'recent') return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+                    return 0;
+                });
+
+                renderShows(shows);
+            };
+        }
+
+        function loadMovies() {
+            const transaction = db.transaction(["movies"], "readonly");
+            const store = transaction.objectStore("movies");
+            store.getAll().onsuccess = function(event) {
+                let movies = event.target.result;
+                savedMovieIds = new Set(movies.map(m => m.tmdbId).filter(Boolean));
+
+                const searchQuery = document.getElementById("media-title-input").value.trim().toLowerCase();
+                if (searchQuery) {
+                    movies = movies.filter(m => m.title.toLowerCase().includes(searchQuery));
+                }
+
+                if (document.getElementById("hide-watched-movies").checked) {
+                    movies = movies.filter(m => !m.watched);
+                }
+
+                const sortBy = document.getElementById("sort-select-movies").value;
+                movies.sort((a, b) => {
+                    if (sortBy === 'title') {
+                        return getNormalizedTitle(a.title).localeCompare(getNormalizedTitle(b.title), undefined, { sensitivity: 'accent' });
+                    }
+                    if (sortBy === 'rating') return (b.rating || 0) - (a.rating || 0);
+                    if (sortBy === 'release') return new Date(a.releaseDate || 0) - new Date(b.releaseDate || 0);
+                    if (sortBy === 'recent') return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+                    return 0;
+                });
+
+                renderMovies(movies);
+            };
+        }
+
+        function getOldestUnwatchedDate(show) {
+            const seasons = show.seasons || [];
+            const unwatchedSeasons = seasons.filter(s => !s.watched && s.premiered);
+            if (unwatchedSeasons.length === 0) return null;
+            unwatchedSeasons.sort((a, b) => new Date(a.premiered) - new Date(b.premiered));
+            return unwatchedSeasons[0].premiered;
+        }
+
+        function getShowStats(show) {
+            const seasons = show.seasons || [];
+            const totalSeasons = seasons.length;
+            const watchedSeasons = seasons.filter(s => s.watched).length;
+            const hasEpisodeCounts = seasons.some(s => s.episodeCount !== undefined);
+            
+            let totalEpisodes = 0;
+            let watchedEpisodes = 0;
+
+            if (hasEpisodeCounts) {
+                totalEpisodes = seasons.reduce((sum, s) => sum + (s.episodeCount || 0), 0);
+                watchedEpisodes = seasons.reduce((sum, s) => sum + (s.watched ? (s.episodeCount || 0) : 0), 0);
+            } else {
+                totalEpisodes = totalSeasons * 10;
+                watchedEpisodes = watchedSeasons * 10;
+            }
+
+            const percent = totalEpisodes > 0 ? Math.round((watchedEpisodes / totalEpisodes) * 100) : 0;
+            const rating = (show.rating !== undefined && show.rating !== null) ? Number(show.rating).toFixed(1) : 'N/A';
+            const episodesRemaining = Math.max(0, totalEpisodes - watchedEpisodes);
+
+            return { rating, watchedSeasons, totalSeasons, percent, hasEpisodeCounts, episodesRemaining };
+        }
+
+        function formatRuntime(minutes) {
+            if (!minutes || isNaN(minutes)) return 'N/A';
+            const hrs = Math.floor(minutes / 60);
+            const mins = minutes % 60;
+            return hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+        }
+
+        function renderShows(shows) {
+            const container = document.getElementById("shows-list");
+            if (!shows || shows.length === 0) {
+                container.innerHTML = '<div class="empty-state">No TV shows found matching criteria.</div>';
+                return;
+            }
+
+            container.innerHTML = shows.map(show => {
+                const showId = show.id;
+                const showAllWatched = showWatchedStates[showId] || false;
+                const seasons = show.seasons || [];
+                const hasWatchedSeasons = seasons.some(s => s.watched);
+                const visibleSeasons = seasons.filter(s => !s.watched || showAllWatched);
+                const stats = getShowStats(show);
+
+                const firstSeason = seasons.length > 0 ? seasons[0] : null;
+                const releaseYear = (show.premiered && show.premiered.substring(0, 4)) || 
+                                    (firstSeason && firstSeason.premiered && firstSeason.premiered.substring(0, 4)) || '';
+                const displayTitle = releaseYear ? `${escapeHTML(show.title)} (${releaseYear})` : escapeHTML(show.title);
+                const overviewText = show.overview ? escapeHTML(show.overview) : 'No overview available.';
+
+                return `
+                    <div class="media-card">
+                        <button class="delete-cross" onclick="deleteShow(${showId})" title="Delete show">&times;</button>
+                        <div class="poster-container">
+                            ${show.poster ? `<img src="${show.poster}" alt="${escapeHTML(show.title)} poster">` : `<div class="poster-placeholder">No Poster</div>`}
+                        </div>
+                        <div class="card-content">
+                            <div>
+                                <div class="media-title" title="${displayTitle}">${displayTitle}</div>
+                                <div class="media-stats">
+                                    <span>⭐ Rating: <strong>${stats.rating}</strong></span>
+                                    <span>Seasons: <strong>${stats.watchedSeasons}/${stats.totalSeasons}</strong></span>
+                                    <span>Status: <strong>${escapeHTML(show.status || 'Unknown')}</strong></span>
+                                    <span>Completed: <strong>${stats.percent}%</strong></span>
+                                </div>
+                                <div class="movie-overview" title="${overviewText}">
+                                    ${overviewText}
+                                </div>
+                            </div>
+                            <div style="border-top: 1px solid var(--border-color); padding-top: 6px; margin-top: 4px;">
+                                <div class="seasons-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px 12px; max-height: 80px; overflow-y: auto; padding-right: 4px;">
+                                    ${visibleSeasons.map(s => `
+                                        <label class="season-label" title="${escapeHTML(s.name || 'Season ' + s.number)}">
+                                            <input type="checkbox" ${s.watched ? 'checked' : ''} onchange="toggleSeason(${showId},${s.number})">
+                                            <span>Season ${s.number}</span>
+                                        </label>
+                                    `).join('')}
+                                </div>
+                                ${hasWatchedSeasons ? `
+                                    <div style="margin-top: 6px; text-align: right;">
+                                        <button style="font-size: 0.75rem; padding: 2px 6px; background-color: #333;" onclick="toggleShowWatched(${showId})">
+                                            ${showAllWatched ? 'Hide Watched' : 'Show Watched'}
+                                        </button>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderMovies(movies) {
+            const container = document.getElementById("movies-list");
+            if (!movies || movies.length === 0) {
+                container.innerHTML = '<div class="empty-state">No movies found matching criteria.</div>';
+                return;
+            }
+
+            container.innerHTML = movies.map(movie => {
+                const movieId = movie.id;
+                const rating = movie.rating !== null && movie.rating !== undefined ? Number(movie.rating).toFixed(1) : 'N/A';
+                const releaseYear = movie.releaseDate ? movie.releaseDate.substring(0, 4) : '';
+                const displayTitle = releaseYear ? `${escapeHTML(movie.title)} (${releaseYear})` : escapeHTML(movie.title);
+                const overviewText = movie.overview ? escapeHTML(movie.overview) : 'No overview available.';
+                const duration = formatRuntime(movie.runtime);
+                const ageRating = movie.ageRating || 'NR';
+
+                return `
+                    <div class="media-card">
+                        <button class="delete-cross" onclick="deleteMovie(${movieId})" title="Delete movie">&times;</button>
+                        <div class="poster-container">
+                            ${movie.poster ? `<img src="${movie.poster}" alt="${escapeHTML(movie.title)} poster">` : `<div class="poster-placeholder">No Poster</div>`}
+                        </div>
+                        <div class="card-content">
+                            <div>
+                                <div class="media-title" title="${displayTitle}">${displayTitle}</div>
+                                <div class="media-stats">
+                                    <span>⭐ Rating: <strong>${rating}</strong></span>
+                                    <span>Duration: <strong>${duration}</strong></span>
+                                    <span>Age Rating: <strong>${ageRating}</strong></span>
+                                </div>
+                                <div class="movie-overview" title="${overviewText}">
+                                    ${overviewText}
+                                </div>
+                            </div>
+                            <div class="movie-action-row">
+                                <label class="checkbox-label" style="color: var(--text-color);">
+                                    <input type="checkbox" ${movie.watched ? 'checked' : ''} onchange="toggleMovieWatched(${movieId})"> Watched
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleSeason(id, seasonNumber) {
+            const transaction = db.transaction(["shows"], "readwrite");
+            const store = transaction.objectStore("shows");
+            store.get(id).onsuccess = function(event) {
+                const item = event.target.result;
+                if (item && item.seasons) {
+                    const targetSeason = item.seasons.find(s => s.number === seasonNumber);
+                    if (targetSeason) {
+                        const willBeWatched = !targetSeason.watched;
+                        item.seasons.forEach(s => {
+                            if (s.number === seasonNumber) s.watched = willBeWatched;
+                            else if (willBeWatched && s.number < seasonNumber) s.watched = true;
+                        });
+                        store.put(item).onsuccess = () => loadShows();
+                    }
+                }
+            };
+        }
+
+        function toggleShowWatched(id) {
+            showWatchedStates[id] = !showWatchedStates[id];
+            loadShows();
+        }
+
+        function toggleMovieWatched(id) {
+            const transaction = db.transaction(["movies"], "readwrite");
+            const store = transaction.objectStore("movies");
+            store.get(id).onsuccess = function(event) {
+                const movie = event.target.result;
+                if (movie) {
+                    movie.watched = !movie.watched;
+                    store.put(movie).onsuccess = () => loadMovies();
+                }
+            };
+        }
+
+        function deleteShow(id) {
+            db.transaction(["shows"], "readwrite").objectStore("shows").delete(id).onsuccess = () => loadShows();
+        }
+
+        function deleteMovie(id) {
+            db.transaction(["movies"], "readwrite").objectStore("movies").delete(id).onsuccess = () => loadMovies();
+        }
+
+        async function exportDataAsJSON() {
+            let url = null;
+            try {
+                const shows = await getAllDBData("shows");
+                const movies = await getAllDBData("movies");
+
+                const exportObj = { shows, movies };
+                const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: "application/json;charset=utf-8" });
+                url = URL.createObjectURL(blob);
+                const downloadAnchor = document.createElement('a');
+                downloadAnchor.href = url;
+                downloadAnchor.download = `media_tracker_backup_${new Date().toISOString().slice(0,10)}.json`;
+                document.body.appendChild(downloadAnchor);
+                downloadAnchor.click();
+                downloadAnchor.remove();
+            } catch (error) {
+                console.error("Export failed:", error);
+                alert("Failed to export backup data.");
+            } finally {
+                if (url) {
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                }
+            }
+        }
+
+        function importDataFromFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const lowerName = file.name.toLowerCase();
+            const isCSV = lowerName.endsWith('.csv') || file.type === 'text/csv';
+            const isTXT = lowerName.endsWith('.txt') || file.type === 'text/plain';
+            const fileReader = new FileReader();
+
+            fileReader.onload = async function(e) {
+                try {
+                    const content = e.target.result;
+                    if (isCSV) {
+                        await importDataFromCSV(content);
+                    } else if (isTXT) {
+                        await importDataFromPlainText(content);
+                    } else {
+                        await importDataFromJSON(content);
+                    }
+                } catch (err) {
+                    console.error("Import error:", err);
+                    alert("Failed to import file: " + err.message);
+                } finally {
+                    event.target.value = '';
+                }
+            };
+
+            fileReader.readAsText(file);
+        }
+
+        async function importDataFromPlainText(text) {
+            const rawLines = text
+                .split(/\r?\n/)
+                .map(line => line.trim())
+                .filter(Boolean);
+
+            if (rawLines.length === 0) {
+                alert("Plaintext file is empty.");
+                return;
+            }
+
+            const existingShows = await getAllDBData("shows");
+            const existingMovies = await getAllDBData("movies");
+
+            const seenNormTitles = new Set(
+                (currentTab === 'movies' ? existingMovies : existingShows)
+                    .map(item => getNormalizedTitle(item.title))
+                    .filter(Boolean)
+            );
+
+            let addedCount = 0;
+            let skippedCount = 0;
+
+            if (currentTab === 'movies') {
+                const tx = db.transaction(["movies"], "readwrite");
+                const store = tx.objectStore("movies");
+
+                for (const line of rawLines) {
+                    const norm = getNormalizedTitle(line);
+                    if (!norm || seenNormTitles.has(norm)) {
+                        skippedCount++;
+                        continue;
+                    }
+                    seenNormTitles.add(norm);
+                    store.add({
+                        title: line,
+                        tmdbId: null,
+                        rating: null,
+                        releaseDate: null,
+                        runtime: null,
+                        ageRating: 'NR',
+                        poster: null,
+                        overview: '',
+                        watched: false,
+                        createdAt: new Date().toISOString()
+                    });
+                    addedCount++;
+                }
+
+                await txDone(tx);
+                alert(`Plaintext import completed! Added ${addedCount} movie(s), skipped ${skippedCount} duplicate/empty line(s).`);
+                loadMovies();
+            } else {
+                const tx = db.transaction(["shows"], "readwrite");
+                const store = tx.objectStore("shows");
+
+                for (const line of rawLines) {
+                    const norm = getNormalizedTitle(line);
+                    if (!norm || seenNormTitles.has(norm)) {
+                        skippedCount++;
+                        continue;
+                    }
+                    seenNormTitles.add(norm);
+                    store.add({
+                        title: line,
+                        tvmazeId: null,
+                        status: 'Unknown',
+                        rating: null,
+                        poster: null,
+                        overview: '',
+                        seasons: [{ number: 1, name: 'Season 1', watched: false }],
+                        createdAt: new Date().toISOString()
+                    });
+                    addedCount++;
+                }
+
+                await txDone(tx);
+                alert(`Plaintext import completed! Added ${addedCount} TV show(s), skipped ${skippedCount} duplicate/empty line(s).`);
+                loadShows();
+            }
         }
 
         function getAllDBData(storeName) {
@@ -293,515 +1629,439 @@
                 const tx = db.transaction([storeName], "readonly");
                 const store = tx.objectStore(storeName);
                 const req = store.getAll();
-                req.onsuccess = () => resolve(req.result || []);
+                req.onsuccess = () => resolve(req.result || [] );
                 req.onerror = () => reject(req.error);
             });
         }
 
-        function getNormalizedTitle(title = "") {
-            return String(title)
-                .toLowerCase()
-                .replace(/[^a-z0-9]+/g, " ")
-                .trim();
-        }
-
-        function isSimklBackupPayload(imported) {
-            if (!imported || typeof imported !== "object" || Array.isArray(imported)) {
-                return false;
-            }
-            const buckets = [
-                ...(Array.isArray(imported.shows) ? imported.shows : []),
-                ...(Array.isArray(imported.anime) ? imported.anime : []),
-                ...(Array.isArray(imported.movies) ? imported.movies : [])
-            ];
-            return buckets.some(item => item && (item.show || item.movie || item.anime));
-        }
-
-        function mergeSeasons(existingSeasons = [], incomingSeasons = []) {
-            const map = new Map();
-
-            for (const s of existingSeasons) {
-                if (!s || s.number === undefined) continue;
-                map.set(s.number, { ...s });
-            }
-
-            for (const s of incomingSeasons) {
-                if (!s || s.number === undefined) continue;
-                const prev = map.get(s.number);
-                if (prev) {
-                    map.set(s.number, {
-                        ...prev,
-                        ...s,
-                        name: s.name || prev.name || `Season ${s.number}`,
-                        episodeCount: s.episodeCount ?? prev.episodeCount,
-                        premiered: s.premiered || prev.premiered || null,
-                        watched: Boolean(prev.watched || s.watched)
-                    });
-                } else {
-                    map.set(s.number, { ...s });
-                }
-            }
-
-            return Array.from(map.values()).sort((a, b) => a.number - b.number);
-        }
-
         async function importDataFromJSON(jsonText) {
             const imported = JSON.parse(jsonText);
+            const isSimklFormat = imported.shows || imported.movies || imported.anime;
 
-            if (isSimklBackupPayload(imported)) {
+            if (isSimklFormat) {
                 await importDataFromSimklJSON(imported);
             } else {
                 await importStandardNativeJSON(imported);
             }
         }
 
-        async function importDataFromSimklJSON(imported) {
-            const existingShows = await getAllDBData("shows");
-            const existingMovies = await getAllDBData("movies");
-
-            const showBuckets = [
-                ...(Array.isArray(imported.shows) ? imported.shows : []),
-                ...(Array.isArray(imported.anime) ? imported.anime : [])
-            ];
-            const movieBuckets = Array.isArray(imported.movies) ? imported.movies : [];
-
-            let addedShows = 0;
-            let updatedShows = 0;
-            let addedMovies = 0;
-            let updatedMovies = 0;
-
-            const showTx = db.transaction(["shows"], "readwrite");
-            const showStore = showTx.objectStore("shows");
-
-            for (const entry of showBuckets) {
-                const payload = entry?.show || entry?.anime || entry;
-                const ids = payload?.ids || {};
-                const title = payload?.title;
-                if (!title) continue;
-
-                const normTitle = getNormalizedTitle(title);
-                const existing = existingShows.find(es =>
-                    (ids.simkl && es.simklId === ids.simkl) ||
-                    (ids.tmdb && es.tmdbId === ids.tmdb) ||
-                    (ids.tvdb && es.tvdbId === ids.tvdb) ||
-                    (normTitle && getNormalizedTitle(es.title) === normTitle)
-                );
-
-                const incomingSeasons = Array.isArray(entry?.seasons)
-                    ? entry.seasons.map(s => ({
-                        number: s.number,
-                        name: s.name || `Season ${s.number}`,
-                        watched: Boolean(s.watched)
-                    }))
-                    : [];
-
-                if (existing) {
-                    const merged = {
-                        ...existing,
-                        simklId: existing.simklId || ids.simkl || null,
-                        tmdbId: existing.tmdbId || ids.tmdb || null,
-                        seasons: mergeSeasons(existing.seasons, incomingSeasons)
-                    };
-                    showStore.put(merged);
-                    updatedShows++;
-                } else {
-                    showStore.add({
-                        title,
-                        simklId: ids.simkl || null,
-                        tmdbId: ids.tmdb || null,
-                        poster: null,
-                        overview: "",
-                        status: "Unknown",
-                        rating: entry?.user_rating ?? null,
-                        seasons: mergeSeasons([], incomingSeasons),
-                        createdAt: new Date().toISOString()
-                    });
-                    addedShows++;
-                }
-            }
-
-            const movieTx = db.transaction(["movies"], "readwrite");
-            const movieStore = movieTx.objectStore("movies");
-
-            for (const entry of movieBuckets) {
-                const payload = entry?.movie || entry;
-                const ids = payload?.ids || {};
-                const title = payload?.title;
-                if (!title) continue;
-
-                const normTitle = getNormalizedTitle(title);
-                const existing = existingMovies.find(em =>
-                    (ids.simkl && em.simklId === ids.simkl) ||
-                    (ids.tmdb && em.tmdbId === ids.tmdb) ||
-                    (ids.imdb && em.imdbId === ids.imdb) ||
-                    (normTitle && getNormalizedTitle(em.title) === normTitle)
-                );
-
-                if (existing) {
-                    movieStore.put({
-                        ...existing,
-                        simklId: existing.simklId || ids.simkl || null,
-                        tmdbId: existing.tmdbId || ids.tmdb || null,
-                        imdbId: existing.imdbId || ids.imdb || null,
-                        watched: Boolean(existing.watched || entry?.status === "completed")
-                    });
-                    updatedMovies++;
-                } else {
-                    movieStore.add({
-                        title,
-                        simklId: ids.simkl || null,
-                        tmdbId: ids.tmdb || null,
-                        imdbId: ids.imdb || null,
-                        poster: null,
-                        overview: "",
-                        releaseDate: payload?.year ? `${payload.year}-01-01` : null,
-                        runtime: null,
-                        ageRating: "NR",
-                        rating: entry?.user_rating ?? null,
-                        watched: Boolean(entry?.status === "completed"),
-                        createdAt: new Date().toISOString()
-                    });
-                    addedMovies++;
-                }
-            }
-
-            await Promise.all([txDone(showTx), txDone(movieTx)]);
-            alert(
-                `Simkl import completed!\n\n` +
-                `Shows: ${addedShows} added, ${updatedShows} merged.\n` +
-                `Movies: ${addedMovies} added, ${updatedMovies} merged.`
-            );
-            await Promise.all([loadShows(), loadMovies()]);
-        }
-
         async function importStandardNativeJSON(imported) {
-            const showsData = Array.isArray(imported)
-                ? imported
-                : (Array.isArray(imported?.shows) ? imported.shows : []);
-            const moviesData = Array.isArray(imported)
-                ? []
-                : (Array.isArray(imported?.movies) ? imported.movies : []);
+            const showsData = Array.isArray(imported) ? imported : (imported.shows || []);
+            const moviesData = Array.isArray(imported) ? [] : (imported.movies || []);
 
             const existingShows = await getAllDBData("shows");
             const existingMovies = await getAllDBData("movies");
 
             let addedShows = 0;
-            let updatedShows = 0;
             let addedMovies = 0;
-            let updatedMovies = 0;
 
             const showTx = db.transaction(["shows"], "readwrite");
             const showStore = showTx.objectStore("shows");
-
-            for (const item of showsData) {
-                if (!item || !item.title) continue;
-
-                const normTitle = getNormalizedTitle(item.title);
-                const existing = existingShows.find(es =>
+            
+            showsData.forEach(item => {
+                const exists = existingShows.some(es => 
                     (item.tvmazeId && es.tvmazeId === item.tvmazeId) ||
                     (item.simklId && es.simklId === item.simklId) ||
-                    (item.tmdbId && es.tmdbId === item.tmdbId) ||
-                    (normTitle && getNormalizedTitle(es.title) === normTitle)
+                    (getNormalizedTitle(es.title) === getNormalizedTitle(item.title))
                 );
-
-                if (existing) {
-                    const merged = {
-                        ...existing,
-                        tvmazeId: existing.tvmazeId || item.tvmazeId || null,
-                        simklId: existing.simklId || item.simklId || null,
-                        tmdbId: existing.tmdbId || item.tmdbId || null,
-                        poster: existing.poster || item.poster || null,
-                        overview: existing.overview || item.overview || "",
-                        status: item.status || existing.status || "Unknown",
-                        rating: existing.rating ?? item.rating ?? null,
-                        seasons: mergeSeasons(existing.seasons, item.seasons)
-                    };
-                    showStore.put(merged);
-                    updatedShows++;
-                } else {
-                    const copy = {
-                        ...item,
-                        seasons: mergeSeasons([], item.seasons),
-                        createdAt: item.createdAt || new Date().toISOString()
-                    };
+                if (!exists) {
+                    const copy = { ...item };
                     delete copy.id;
                     showStore.add(copy);
                     addedShows++;
                 }
+            });
+
+            const movieTx = db.transaction(["movies"], "readwrite");
+            const movieStore = movieTx.objectStore("movies");
+            
+            moviesData.forEach(item => {
+                const exists = existingMovies.some(em => 
+                    (item.tmdbId && em.tmdbId === item.tmdbId) ||
+                    (item.simklId && em.simklId === item.simklId) ||
+                    (getNormalizedTitle(em.title) === getNormalizedTitle(item.title))
+                );
+                if (!exists) {
+                    const copy = { ...item };
+                    delete copy.id;
+                    movieStore.add(copy);
+                    addedMovies++;
+                }
+            });
+
+            await Promise.all([txDone(showTx), txDone(movieTx)]);
+
+            alert(`Import completed! Added ${addedShows} new shows and ${addedMovies} new movies without creating duplicates.`);
+            loadShows();
+            loadMovies();
+        }
+
+        async function importDataFromSimklJSON(simklData) {
+            const existingShows = await getAllDBData("shows");
+            const existingMovies = await getAllDBData("movies");
+
+            const simklShows = [...(simklData.shows || []), ...(simklData.anime || [])];
+            const simklMovies = simklData.movies || [];
+
+            let showsAdded = 0;
+            let showsUpdated = 0;
+            let moviesAdded = 0;
+            let moviesUpdated = 0;
+
+            const showTx = db.transaction(["shows"], "readwrite");
+            const showStore = showTx.objectStore("shows");
+
+            for (const item of simklShows) {
+                const showInfo = item.show || {};
+                const ids = showInfo.ids || {};
+                
+                const title = showInfo.title || "Untitled Show";
+                const tmdbId = ids.tmdb ? parseInt(ids.tmdb, 10) : null;
+                const simklId = ids.simkl ? parseInt(ids.simkl, 10) : null;
+                const tvdbId = ids.tvdb ? parseInt(ids.tvdb, 10) : null;
+                const normTitle = getNormalizedTitle(title);
+
+                let targetShow = existingShows.find(es => 
+                    (simklId && es.simklId === simklId) ||
+                    (tmdbId && es.tmdbId === tmdbId) ||
+                    (tvdbId && es.tvdbId === tvdbId) ||
+                    (normTitle && getNormalizedTitle(es.title) === normTitle)
+                );
+
+                const status = (item.status === 'completed') ? 'Ended' : 'Running';
+                const userRating = item.user_rating ? parseFloat(item.user_rating) : null;
+
+                const simklSeasons = item.seasons || [];
+                const maxWatchedSeasonNum = simklSeasons.reduce((max, s) => {
+                    if (s.episodes && s.episodes.length > 0) return Math.max(max, s.number || 0);
+                    return max;
+                }, 0);
+
+                if (targetShow) {
+                    let updated = false;
+
+                    if (!targetShow.simklId && simklId) { targetShow.simklId = simklId; updated = true; }
+                    if (!targetShow.tmdbId && tmdbId) { targetShow.tmdbId = tmdbId; updated = true; }
+                    if (userRating && targetShow.rating === null) { targetShow.rating = userRating; updated = true; }
+
+                    if (targetShow.seasons) {
+                        targetShow.seasons.forEach(s => {
+                            if (!s.watched) {
+                                const simklSeason = simklSeasons.find(ss => ss.number === s.number);
+                                if (item.status === 'completed' || (simklSeason && simklSeason.episodes && simklSeason.episodes.length > 0) || s.number <= maxWatchedSeasonNum) {
+                                    s.watched = true;
+                                    updated = true;
+                                }
+                            }
+                        });
+                    }
+
+                    if (updated) {
+                        showStore.put(targetShow);
+                        showsUpdated++;
+                    }
+                } else {
+                    const seasonsCount = Math.max(maxWatchedSeasonNum, 1);
+                    const seasons = [];
+                    
+                    for (let s = 1; s <= seasonsCount; s++) {
+                        const simklSeason = simklSeasons.find(ss => ss.number === s);
+                        const isWatched = item.status === 'completed' || (simklSeason && simklSeason.episodes && simklSeason.episodes.length > 0) || s <= maxWatchedSeasonNum;
+                        seasons.push({
+                            number: s,
+                            name: `Season ${s}`,
+                            watched: isWatched
+                        });
+                    }
+
+                    const newShow = {
+                        title: title,
+                        simklId: simklId,
+                        tmdbId: tmdbId,
+                        status: status,
+                        rating: userRating,
+                        poster: null,
+                        overview: '',
+                        seasons: seasons,
+                        createdAt: new Date().toISOString()
+                    };
+
+                    showStore.add(newShow);
+                    showsAdded++;
+                }
             }
 
             const movieTx = db.transaction(["movies"], "readwrite");
             const movieStore = movieTx.objectStore("movies");
 
-            for (const item of moviesData) {
-                if (!item || !item.title) continue;
+            for (const item of simklMovies) {
+                const movieInfo = item.movie || {};
+                const ids = movieInfo.ids || {};
 
-                const normTitle = getNormalizedTitle(item.title);
-                const existing = existingMovies.find(em =>
-                    (item.tmdbId && em.tmdbId === item.tmdbId) ||
-                    (item.simklId && em.simklId === item.simklId) ||
-                    (item.imdbId && em.imdbId === item.imdbId) ||
+                const title = movieInfo.title || "Untitled Movie";
+                const tmdbId = ids.tmdb ? parseInt(ids.tmdb, 10) : null;
+                const simklId = ids.simkl ? parseInt(ids.simkl, 10) : null;
+                const imdbId = ids.imdb || null;
+                const normTitle = getNormalizedTitle(title);
+
+                const isWatched = item.status === 'completed' || item.watched_at !== null || item.last_watched_at !== null;
+                const userRating = item.user_rating ? parseFloat(item.user_rating) : null;
+                const releaseYear = movieInfo.year ? String(movieInfo.year) : null;
+
+                let targetMovie = existingMovies.find(em => 
+                    (simklId && em.simklId === simklId) ||
+                    (tmdbId && em.tmdbId === tmdbId) ||
+                    (imdbId && em.imdbId === imdbId) ||
                     (normTitle && getNormalizedTitle(em.title) === normTitle)
                 );
 
-                if (existing) {
-                    const merged = {
-                        ...existing,
-                        tmdbId: existing.tmdbId || item.tmdbId || null,
-                        simklId: existing.simklId || item.simklId || null,
-                        imdbId: existing.imdbId || item.imdbId || null,
-                        poster: existing.poster || item.poster || null,
-                        overview: existing.overview || item.overview || "",
-                        releaseDate: existing.releaseDate || item.releaseDate || null,
-                        runtime: existing.runtime ?? item.runtime ?? null,
-                        ageRating: existing.ageRating && existing.ageRating !== "NR"
-                            ? existing.ageRating
-                            : (item.ageRating || "NR"),
-                        rating: existing.rating ?? item.rating ?? null,
-                        watched: Boolean(existing.watched || item.watched)
-                    };
-                    movieStore.put(merged);
-                    updatedMovies++;
+                if (targetMovie) {
+                    let updated = false;
+
+                    if (!targetMovie.simklId && simklId) { targetMovie.simklId = simklId; updated = true; }
+                    if (!targetMovie.tmdbId && tmdbId) { targetMovie.tmdbId = tmdbId; updated = true; }
+                    if (!targetMovie.watched && isWatched) { targetMovie.watched = true; updated = true; }
+                    if (userRating && targetMovie.rating === null) { targetMovie.rating = userRating; updated = true; }
+
+                    if (updated) {
+                        movieStore.put(targetMovie);
+                        moviesUpdated++;
+                    }
                 } else {
-                    const copy = {
-                        ...item,
-                        watched: Boolean(item.watched),
-                        createdAt: item.createdAt || new Date().toISOString()
+                    const newMovie = {
+                        title: title,
+                        simklId: simklId,
+                        tmdbId: tmdbId,
+                        imdbId: imdbId,
+                        rating: userRating,
+                        releaseDate: releaseYear ? `${releaseYear}-01-01` : null,
+                        runtime: movieInfo.runtime || null,
+                        ageRating: 'NR',
+                        poster: null,
+                        overview: '',
+                        watched: isWatched,
+                        createdAt: new Date().toISOString()
                     };
-                    delete copy.id;
-                    movieStore.add(copy);
-                    addedMovies++;
+
+                    movieStore.add(newMovie);
+                    moviesAdded++;
                 }
             }
 
             await Promise.all([txDone(showTx), txDone(movieTx)]);
 
-            alert(
-                `Import completed!\n\n` +
-                `Shows: ${addedShows} added, ${updatedShows} merged.\n` +
-                `Movies: ${addedMovies} added, ${updatedMovies} merged.`
-            );
-            await Promise.all([loadShows(), loadMovies()]);
-        }
+            alert(`Simkl JSON Import Successful!\n\nShows: ${showsAdded} added, ${showsUpdated} updated.\nMovies: ${moviesAdded} added, ${moviesUpdated} updated.`);
 
-        async function exportDataToJSON() {
-            const [shows, movies] = await Promise.all([
-                getAllDBData("shows"),
-                getAllDBData("movies")
-            ]);
-            const payload = {
-                exportedAt: new Date().toISOString(),
-                shows,
-                movies
-            };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            const dateStr = new Date().toISOString().slice(0, 10);
-            a.href = url;
-            a.download = `media_tracker_backup_${dateStr}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-        }
-
-        async function toggleSeasonWatched(showId, seasonNumber) {
-            const tx = db.transaction(["shows"], "readwrite");
-            const store = tx.objectStore("shows");
-            const show = await new Promise((resolve, reject) => {
-                const req = store.get(showId);
-                req.onsuccess = () => resolve(req.result);
-                req.onerror = () => reject(req.error);
-            });
-            if (!show) return;
-
-            show.seasons = (show.seasons || []).map(s =>
-                s.number === seasonNumber ? { ...s, watched: !s.watched } : s
-            );
-            store.put(show);
-            await txDone(tx);
-            await loadShows();
-        }
-
-        async function toggleMovieWatched(movieId) {
-            const tx = db.transaction(["movies"], "readwrite");
-            const store = tx.objectStore("movies");
-            const movie = await new Promise((resolve, reject) => {
-                const req = store.get(movieId);
-                req.onsuccess = () => resolve(req.result);
-                req.onerror = () => reject(req.error);
-            });
-            if (!movie) return;
-
-            movie.watched = !movie.watched;
-            store.put(movie);
-            await txDone(tx);
-            await loadMovies();
-        }
-
-        async function deleteItem(storeName, id) {
-            const tx = db.transaction([storeName], "readwrite");
-            tx.objectStore(storeName).delete(id);
-            await txDone(tx);
-            if (storeName === "shows") await loadShows();
-            else await loadMovies();
-        }
-
-        function matchesFilter(item) {
-            if (!filterQuery) return true;
-            return getNormalizedTitle(item.title).includes(filterQuery);
-        }
-
-        async function loadShows() {
-            const shows = await getAllDBData("shows");
-            document.getElementById("showsCount").textContent = shows.length;
-
-            const container = document.getElementById("showsView");
-            const filtered = shows.filter(matchesFilter);
-
-            container.innerHTML = filtered.map(show => {
-                const seasonsHtml = (show.seasons || [])
-                    .sort((a, b) => a.number - b.number)
-                    .map(s => `
-                        <button
-                            class="season-chip ${s.watched ? "watched" : ""}"
-                            onclick="toggleSeasonWatched(${show.id}, ${s.number})"
-                            title="Toggle Season ${s.number} watched"
-                        >
-                            S${s.number}
-                        </button>
-                    `).join("");
-
-                return `
-                    <article class="card">
-                        ${show.poster ? `<img class="poster" src="${show.poster}" alt="${show.title}">` : `<div class="poster"></div>`}
-                        <div class="card-body">
-                            <div class="title">${show.title}</div>
-                            <div class="meta">${show.status || "Unknown"}${show.rating ? ` · ★ ${show.rating}` : ""}</div>
-                            <div class="seasons">${seasonsHtml}</div>
-                            <div class="row-actions">
-                                <button onclick="deleteItem('shows', ${show.id})">Delete</button>
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join("");
-        }
-
-        async function loadMovies() {
-            const movies = await getAllDBData("movies");
-            document.getElementById("moviesCount").textContent = movies.length;
-
-            const container = document.getElementById("moviesView");
-            const filtered = movies.filter(matchesFilter);
-
-            container.innerHTML = filtered.map(movie => `
-                <article class="card">
-                    ${movie.poster ? `<img class="poster" src="${movie.poster}" alt="${movie.title}">` : `<div class="poster"></div>`}
-                    <div class="card-body">
-                        <div class="title">${movie.title}</div>
-                        <div class="meta">${movie.releaseDate || ""}${movie.rating ? ` · ★ ${movie.rating}` : ""}</div>
-                        <div class="row-actions">
-                            <button class="${movie.watched ? "primary" : ""}" onclick="toggleMovieWatched(${movie.id})">
-                                ${movie.watched ? "Watched" : "Mark Watched"}
-                            </button>
-                            <button onclick="deleteItem('movies', ${movie.id})">Delete</button>
-                        </div>
-                    </div>
-                </article>
-            `).join("");
-        }
-
-        function setTab(tab) {
-            activeTab = tab;
-            const isShows = tab === "shows";
-            document.getElementById("tabShows").classList.toggle("active", isShows);
-            document.getElementById("tabMovies").classList.toggle("active", !isShows);
-            document.getElementById("showsView").hidden = !isShows;
-            document.getElementById("moviesView").hidden = isShows;
-        }
-
-        document.getElementById("tabShows").addEventListener("click", () => setTab("shows"));
-        document.getElementById("tabMovies").addEventListener("click", () => setTab("movies"));
-
-        document.getElementById("searchInput").addEventListener("input", (e) => {
-            filterQuery = getNormalizedTitle(e.target.value);
             loadShows();
             loadMovies();
-        });
+        }
 
-        const addDialog = document.getElementById("addDialog");
-        document.getElementById("addBtn").addEventListener("click", () => addDialog.showModal());
-        document.getElementById("cancelAddBtn").addEventListener("click", () => addDialog.close());
+        function parseCSV(text) {
+            const lines = [];
+            let row = [];
+            let inQuotes = false;
+            let current = '';
 
-        document.getElementById("addForm").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const type = document.getElementById("itemType").value;
-            const title = document.getElementById("itemTitle").value.trim();
-            const poster = document.getElementById("itemPoster").value.trim() || null;
-            const tmdbId = Number(document.getElementById("itemTmdbId").value) || null;
-            const tvmazeId = Number(document.getElementById("itemTvmazeId").value) || null;
+            for (let i = 0; i < text.length; i++) {
+                const c = text[i];
+                const next = text[i + 1];
 
-            if (!title) return;
+                if (c === '"') {
+                    if (inQuotes && next === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (c === ',' && !inQuotes) {
+                    row.push(current.trim());
+                    current = '';
+                } else if ((c === '\r' || c === '\n') && !inQuotes) {
+                    if (c === '\r' && next === '\n') i++;
+                    row.push(current.trim());
+                    if (row.length > 1 || row[0] !== '') lines.push(row);
+                    row = [];
+                    current = '';
+                } else {
+                    current += c;
+                }
+            }
+            if (current || row.length > 0) {
+                row.push(current.trim());
+                lines.push(row);
+            }
+            return lines;
+        }
 
-            if (type === "show") {
-                const seasonNums = document.getElementById("itemSeasons").value
-                    .split(",")
-                    .map(n => Number(n.trim()))
-                    .filter(n => Number.isFinite(n) && n > 0);
+        function parseSeasonFromLastEp(lastEp) {
+            if (!lastEp) return 0;
+            const match = String(lastEp).match(/s(\d+)/i);
+            return match ? parseInt(match[1], 10) : 0;
+        }
 
-                const tx = db.transaction(["shows"], "readwrite");
-                tx.objectStore("shows").add({
-                    title,
-                    poster,
-                    tmdbId,
-                    tvmazeId,
-                    status: "Unknown",
-                    seasons: seasonNums.map(number => ({ number, name: `Season ${number}`, watched: false })),
-                    createdAt: new Date().toISOString()
-                });
-                await txDone(tx);
-                await loadShows();
-                setTab("shows");
-            } else {
-                const tx = db.transaction(["movies"], "readwrite");
-                tx.objectStore("movies").add({
-                    title,
-                    poster,
-                    tmdbId,
-                    watched: false,
-                    createdAt: new Date().toISOString()
-                });
-                await txDone(tx);
-                await loadMovies();
-                setTab("movies");
+        async function importDataFromCSV(csvText) {
+            const rows = parseCSV(csvText);
+            if (rows.length < 2) {
+                alert("CSV file is empty or formatted incorrectly.");
+                return;
             }
 
-            e.target.reset();
-            addDialog.close();
-        });
+            const headers = rows[0].map(h => h.toLowerCase().trim().replace(/[^a-z0-9]/g, ''));
+            const getColIdx = (aliases) => headers.findIndex(h => aliases.some(a => h.includes(a)));
 
-        document.getElementById("exportBtn").addEventListener("click", exportDataToJSON);
+            const simklIdIdx = getColIdx(['simklid']);
+            const titleIdx = getColIdx(['title', 'name', 'show']);
+            const typeIdx = getColIdx(['type', 'mediatype']);
+            const yearIdx = getColIdx(['year']);
+            const watchlistIdx = getColIdx(['watchlist', 'status', 'state', 'list']);
+            const lastEpIdx = getColIdx(['lastepwatched', 'season']);
+            const ratingIdx = getColIdx(['rating', 'score']);
+            const tmdbIdx = getColIdx(['tmdb']);
+            const imdbIdx = getColIdx(['imdb']);
 
-        const importFileInput = document.getElementById("importFileInput");
-        document.getElementById("importBtn").addEventListener("click", () => importFileInput.click());
-        importFileInput.addEventListener("change", async (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            try {
-                const text = await file.text();
-                await importDataFromJSON(text);
-            } catch (err) {
-                console.error(err);
-                alert(`Import failed: ${err.message}`);
-            } finally {
-                e.target.value = "";
+            if (titleIdx === -1) {
+                alert("Could not detect a 'Title' column in the CSV backup.");
+                return;
             }
-        });
 
-        (async function init() {
-            db = await openDB();
-            await Promise.all([loadShows(), loadMovies()]);
-        })();
+            const importedMoviesMap = new Map();
+            const importedShowsMap = new Map();
+
+            for (let i = 1; i < rows.length; i++) {
+                const row = rows[i];
+                if (!row || !row[titleIdx]) continue;
+
+                const title = row[titleIdx];
+                const simklId = simklIdIdx !== -1 ? parseInt(row[simklIdIdx], 10) || null : null;
+                const rawType = typeIdx !== -1 ? (row[typeIdx] || '').toLowerCase() : '';
+                const year = yearIdx !== -1 ? (row[yearIdx] || '').trim() : '';
+                const watchlist = watchlistIdx !== -1 ? (row[watchlistIdx] || '').toLowerCase() : '';
+                const lastEp = lastEpIdx !== -1 ? (row[lastEpIdx] || '').trim() : '';
+                const rating = ratingIdx !== -1 && row[ratingIdx] !== '' ? parseFloat(row[ratingIdx]) : null;
+                const tmdbId = tmdbIdx !== -1 ? parseInt(row[tmdbIdx], 10) || null : null;
+                const imdbId = imdbIdx !== -1 ? (row[imdbIdx] || '').trim() || null : null;
+
+                const isMovie = rawType.includes('movie');
+
+                if (isMovie) {
+                    const isWatched = watchlist.includes('completed') || watchlist.includes('watched') || watchlist.includes('watching');
+                    const movieKey = tmdbId ? `tmdb_${tmdbId}` : (simklId ? `simkl_${simklId}` : getNormalizedTitle(title));
+
+                    if (!importedMoviesMap.has(movieKey)) {
+                        importedMoviesMap.set(movieKey, {
+                            title,
+                            simklId,
+                            tmdbId,
+                            imdbId,
+                            rating: Number.isNaN(rating) ? null : rating,
+                            releaseDate: /^\d{4}$/.test(year) ? `${year}-01-01` : null,
+                            runtime: null,
+                            ageRating: 'NR',
+                            poster: null,
+                            overview: '',
+                            watched: isWatched,
+                            createdAt: new Date().toISOString()
+                        });
+                    } else if (isWatched) {
+                        importedMoviesMap.get(movieKey).watched = true;
+                    }
+                } else {
+                    const showKey = simklId ? `simkl_${simklId}` : getNormalizedTitle(title);
+                    const parsedSeason = parseSeasonFromLastEp(lastEp);
+                    const isCompleted = watchlist.includes('completed');
+
+                    if (!importedShowsMap.has(showKey)) {
+                        importedShowsMap.set(showKey, {
+                            title,
+                            simklId,
+                            tmdbId,
+                            imdbId,
+                            status: isCompleted ? 'Ended' : (watchlist.includes('watching') ? 'Running' : 'Unknown'),
+                            rating: Number.isNaN(rating) ? null : rating,
+                            premiered: /^\d{4}$/.test(year) ? `${year}-01-01` : null,
+                            poster: null,
+                            overview: '',
+                            seasons: [],
+                            createdAt: new Date().toISOString(),
+                            maxSeasonWatched: parsedSeason,
+                            isCompleted
+                        });
+                    }
+
+                    const show = importedShowsMap.get(showKey);
+                    if (isCompleted) show.isCompleted = true;
+                    if (parsedSeason > show.maxSeasonWatched) show.maxSeasonWatched = parsedSeason;
+                }
+            }
+
+            const existingShows = await getAllDBData("shows");
+            const existingMovies = await getAllDBData("movies");
+
+            let addedShows = 0;
+            let addedMovies = 0;
+
+            const txShows = db.transaction(["shows"], "readwrite");
+            const showStore = txShows.objectStore("shows");
+
+            for (const show of importedShowsMap.values()) {
+                const totalSeasons = Math.max(show.maxSeasonWatched, 1);
+                const seasons = [];
+                for (let s = 1; s <= totalSeasons; s++) {
+                    seasons.push({
+                        number: s,
+                        name: `Season ${s}`,
+                        watched: show.isCompleted || s <= show.maxSeasonWatched
+                    });
+                }
+                show.seasons = seasons;
+                delete show.maxSeasonWatched;
+                delete show.isCompleted;
+
+                const exists = existingShows.some(es =>
+                    (show.simklId && es.simklId === show.simklId) ||
+                    (show.tmdbId && es.tmdbId === show.tmdbId) ||
+                    (getNormalizedTitle(es.title) === getNormalizedTitle(show.title))
+                );
+                if (!exists) {
+                    showStore.add(show);
+                    addedShows++;
+                }
+            }
+
+            const txMovies = db.transaction(["movies"], "readwrite");
+            const movieStore = txMovies.objectStore("movies");
+
+            for (const m of importedMoviesMap.values()) {
+                const exists = existingMovies.some(em =>
+                    (m.tmdbId && em.tmdbId === m.tmdbId) ||
+                    (m.simklId && em.simklId === m.simklId) ||
+                    (m.imdbId && em.imdbId === m.imdbId) ||
+                    (getNormalizedTitle(em.title) === getNormalizedTitle(m.title))
+                );
+                if (!exists) {
+                    movieStore.add(m);
+                    addedMovies++;
+                }
+            }
+
+            await Promise.all([txDone(txShows), txDone(txMovies)]);
+
+            alert(`CSV import completed! Added ${addedShows} show(s) and ${addedMovies} movie(s). Use Refresh TV Shows / Refresh Movies to backfill posters and metadata.`);
+
+            loadShows();
+            loadMovies();
+        }
+
+        function escapeHTML(str) {
+            return (str || '').replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        initDB();
     </script>
 </body>
 </html>
+```[cite: 3]
+
+Note: `media_tracker_backup_2026-12-27_2.json` as attached is truncated mid-object (`"premiered": "2`), so you will need your complete/untruncated JSON file when selecting it via **Import File**[cite: 3, 4].
