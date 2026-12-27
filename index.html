@@ -1634,14 +1634,49 @@
             });
         }
 
+        function unwrapNativeShow(item) {
+            if (!item || typeof item !== "object") return null;
+            if (typeof item.title === "string" && item.title.trim()) return item;
+            if (item.show && typeof item.show.title === "string" && item.show.title.trim()) {
+                return {
+                    ...item.show,
+                    status: item.status || item.show.status,
+                    rating: item.rating ?? item.user_rating ?? item.show.rating,
+                    seasons: item.seasons || item.show.seasons
+                };
+            }
+            return null;
+        }
+
+        function unwrapNativeMovie(item) {
+            if (!item || typeof item !== "object") return null;
+            if (typeof item.title === "string" && item.title.trim()) return item;
+            if (item.movie && typeof item.movie.title === "string" && item.movie.title.trim()) {
+                return {
+                    ...item.movie,
+                    rating: item.rating ?? item.user_rating ?? item.movie.rating,
+                    watched: item.watched ?? (item.status === 'completed')
+                };
+            }
+            return null;
+        }
+
         async function importDataFromJSON(jsonText) {
             const imported = JSON.parse(jsonText);
-            const isSimklFormat = imported.shows || imported.movies || imported.anime;
 
-            if (isSimklFormat) {
+            const rawShows = Array.isArray(imported) ? imported : [...(imported.shows || []), ...(imported.anime || [])];
+            const rawMovies = Array.isArray(imported) ? [] : (imported.movies || []);
+
+            const hasWrappedSimklShows = rawShows.some(s => s && s.show && !s.title);
+            const hasWrappedSimklMovies = rawMovies.some(m => m && m.movie && !m.title);
+
+            if (hasWrappedSimklShows || hasWrappedSimklMovies) {
                 await importDataFromSimklJSON(imported);
             } else {
-                await importStandardNativeJSON(imported);
+                await importStandardNativeJSON({
+                    shows: rawShows.map(unwrapNativeShow).filter(Boolean),
+                    movies: rawMovies.map(unwrapNativeMovie).filter(Boolean)
+                });
             }
         }
 
@@ -1659,6 +1694,7 @@
             const showStore = showTx.objectStore("shows");
             
             showsData.forEach(item => {
+                if (!item || typeof item.title !== "string" || !item.title.trim()) return;
                 const exists = existingShows.some(es => 
                     (item.tvmazeId && es.tvmazeId === item.tvmazeId) ||
                     (item.simklId && es.simklId === item.simklId) ||
@@ -1667,6 +1703,9 @@
                 if (!exists) {
                     const copy = { ...item };
                     delete copy.id;
+                    if (!Array.isArray(copy.seasons)) {
+                        copy.seasons = [{ number: 1, name: 'Season 1', watched: false }];
+                    }
                     showStore.add(copy);
                     addedShows++;
                 }
@@ -1676,6 +1715,7 @@
             const movieStore = movieTx.objectStore("movies");
             
             moviesData.forEach(item => {
+                if (!item || typeof item.title !== "string" || !item.title.trim()) return;
                 const exists = existingMovies.some(em => 
                     (item.tmdbId && em.tmdbId === item.tmdbId) ||
                     (item.simklId && em.simklId === item.simklId) ||
@@ -1712,7 +1752,7 @@
             const showStore = showTx.objectStore("shows");
 
             for (const item of simklShows) {
-                const showInfo = item.show || {};
+                const showInfo = item.show || item;
                 const ids = showInfo.ids || {};
                 
                 const title = showInfo.title || "Untitled Show";
@@ -1795,7 +1835,7 @@
             const movieStore = movieTx.objectStore("movies");
 
             for (const item of simklMovies) {
-                const movieInfo = item.movie || {};
+                const movieInfo = item.movie || item;
                 const ids = movieInfo.ids || {};
 
                 const title = movieInfo.title || "Untitled Movie";
